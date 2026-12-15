@@ -267,7 +267,7 @@ body {
 /* 設定を開いている間は、タイマーの文字を隠して、空と海だけにする（別の画面） */
 body.in-settings #face { visibility: hidden; }
 #settings .panel {
-  width: min(820px, 90vw);
+  width: min(980px, 90vw);
   max-height: calc(94 * var(--vh));
   overflow-y: auto;
   padding: clamp(10px, calc(3 * var(--vh)), 28px) clamp(16px, 3vw, 36px);
@@ -290,6 +290,7 @@ body.in-settings #face { visibility: hidden; }
 #settings .label { flex: 1; white-space: nowrap; }
 #settings button {
   font: inherit;
+  white-space: nowrap;
   color: #fff;
   cursor: pointer;
 }

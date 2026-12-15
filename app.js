@@ -124,17 +124,17 @@ const DEFAULTS = {
   mode: 'clock',      // 'clock'：① 時計モード（初めて開いたとき） ／ 'timer'：② タイマーモード（F11、F13）
   bgm: 'off',         // BGM：'off'（初めて開いたとき） ／ 'on'（F16、要件定義書 v1.15）
   bgmVol: 'm',        // BGM の音量：'s' 小 ／ 'm' 中 ／ 'l' 大
-  bgmGenre: 'house',  // BGM の曲調：'house' ディープハウス ／ 'lofi' ローファイ ／ 'chill' チルウェイヴ（要件定義書 v1.16）
+  bgmGenre: 'house',  // BGM の曲調：'house' ディープハウス ／ 'lofi' ローファイ ／ 'chill' チルウェイヴ ／ 'jazz' ジャズ（要件定義書 v1.17）
   bgmMood: 'bright',  // BGM の雰囲気：'bright' 明るい ／ 'calm' 落ち着いた ／ 'quiet' 静か
 };
 // BGM の選べる値と、音量の大きさ
 const BGM_CHOICES = {
   bgm: ['off', 'on'],
   bgmVol: ['s', 'm', 'l'],
-  bgmGenre: ['house', 'lofi', 'chill'],
+  bgmGenre: ['house', 'lofi', 'chill', 'jazz'],
   bgmMood: ['bright', 'calm', 'quiet'],
 };
-const BGM_LEVEL = { s: 0.3, m: 0.5, l: 0.75 };
+const BGM_LEVEL = { s: 0.45, m: 0.7, l: 1.0 }; // 音が割れないよう全体を小さくした分、少し大きめに（v1.17）
 // 選べる分数（F2、要件定義書 v1.10）
 const CHOICES = {
   focusMin: [10, 25, 30, 60],
