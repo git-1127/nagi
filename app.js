@@ -19,10 +19,31 @@ function glow(id, p, r, shape, opacity, sx, sy) {
     </radialGradient>`;
 }
 
+/* 画面の高さ。iPad でホーム画面から開くと、上の時刻・電池の表示の分だけ短く伝えられ、
+   下に帯が残る。そのときは、本当の画面の高さを使う（要件定義書 N1：背景は画面いっぱい） */
+function appHeight() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (navigator.standalone) {
+    const short = Math.min(screen.width, screen.height);
+    const long = Math.max(screen.width, screen.height);
+    // 横向きで、画面の幅いっぱいに開いているのに、高さだけ足りないとき
+    if (w > h && Math.abs(w - long) <= 1 && h < short) return short;
+  }
+  return h;
+}
+
+function setAppHeight() {
+  const h = appHeight();
+  if (h === window.innerHeight) document.documentElement.style.removeProperty('--app-h');
+  else document.documentElement.style.setProperty('--app-h', `${h}px`);
+  return h;
+}
+
 /* 画面の大きさに合わせて、背景の SVG を作る。動きはなし。 */
 function drawBackground(p) {
   const W = window.innerWidth;
-  const H = window.innerHeight;
+  const H = setAppHeight();
   const hy = Math.round(H * HORIZON);
   const seaH = H - hy;
   const sx = W / 1600;
