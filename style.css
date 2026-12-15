@@ -3,7 +3,7 @@
 
 /*
   位置と大きさは、画面イメージ v21（横 1600 × 縦 900）を基準にする。色の値は v18。
-  横の位置：1600 分の x → x / 16 vw
+  横の位置：1600 分の x → x / 16 × var(--vw)（ふだんは 1vw。iPhone では枠の幅の 1%）
   縦の位置・文字の大きさ：900 分の y → y / 9 vh（画面の高さの 1% を var(--vh) と書く）
 */
 
@@ -20,6 +20,14 @@
   --hidden-b: 0px;
   /* 画面の上下の真ん中（描けない下の部分も含めた、画面全体の真ん中。要件定義書 v1.9） */
   --mid: calc((var(--app-h) + var(--hidden-b)) / 2);
+  /* 横の長さの基準（画面の幅の 1%）。iPhone では下で枠の幅の 1% にする */
+  --vw: 1vw;
+}
+/* 横が縦の2倍より長い画面（iPhone の横置き）では、画面の真ん中に iPad mini の画面全体と同じ比率
+   （1133 × 744）の枠を考え、文字とバーはその枠の幅に合わせる。枠の左右は背景だけ。
+   設定のアイコンは画面の右下のまま。MacBook と外部ディスプレイでは使わない（要件定義書 v1.11） */
+@media (min-aspect-ratio: 2/1) {
+  :root { --vw: calc((var(--app-h) + var(--hidden-b)) * 1133 / 744 / 100); }
 }
 
 html, body {
@@ -126,7 +134,7 @@ body {
 /* バー：細い線の囲みの中に、縦線を25本並べる */
 #bar {
   flex: none;
-  width: 39.5vw;           /* 632（線の外側） */
+  width: calc(39.5 * var(--vw)); /* 632（線の外側） */
   height: calc(15.556 * var(--vh));        /* 140 */
   border: calc(0.444 * var(--vh)) solid #fff; /* 4 */
   border-radius: calc(0.333 * var(--vh));
@@ -153,7 +161,7 @@ body {
 #remain {
   position: static;
   transform: none;
-  margin-left: 5.875vw;    /* バーの右の端から 94 */
+  margin-left: calc(5.875 * var(--vw)); /* バーの右の端から 94 */
   font-size: calc(18.889 * var(--vh));     /* 170 */
   /* ベースラインを、バーの囲みの下から 4 上にそろえる */
   margin-bottom: calc(calc(0.444 * var(--vh)) - 0.145em);
@@ -189,7 +197,7 @@ body {
   left: 50%;
   top: calc(74.667 * var(--vh));           /* 帯の中心 672（v21 で時刻があった高さ） */
   transform: translate(-50%, -50%);
-  width: max(30vw, 260px);    /* 480 */
+  width: max(calc(30 * var(--vw)), 260px); /* 480 */
   height: max(calc(6.667 * var(--vh)), 34px); /* 60 */
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.25);
