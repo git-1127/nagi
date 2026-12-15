@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#086a9a">
   <title>Nagi</title>
+  <!-- ホーム画面に追加したとき（要件定義書 N3） -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nagi">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -97,6 +105,9 @@
   </section>
 
   <div id="rotate">横にしてください</div>
+
+  <!-- 画面を消さない仕組みが使えないときの案内（要件定義書 N4） -->
+  <div id="wake-note" hidden>自動ロックを「なし」にしてください</div>
 
   <script src="sky.js"></script>
   <script src="app.js"></script>

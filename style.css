@@ -283,7 +283,25 @@ body.in-settings #face { visibility: hidden; }
   font-size: 22px;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
+/* ---------- 画面を消さない仕組みが使えないときの案内（要件定義書 N4） ----------
+   画面の上の中央に、開いたときに数秒だけ出す */
+#wake-note {
+  position: fixed;
+  left: 50%;
+  top: max(var(--edge, 4.444vh), env(safe-area-inset-top));
+  transform: translateX(-50%);
+  padding: 0.6em 1.2em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: max(2.667vh, 13px);
+  white-space: nowrap;
+  transition: opacity 0.6s;
+}
+#wake-note.fade { opacity: 0; }
+#wake-note[hidden] { display: none; }
+body.in-settings #wake-note { display: none; }
+
 @media (orientation: portrait) {
-  #face, #settings { display: none; }
+  #face, #settings, #wake-note { display: none; }
   #rotate { display: flex; }
 }

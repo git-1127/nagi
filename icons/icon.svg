@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Nagi のアイコン（案A：空と海だけ）。色は画面イメージ v18 の「昼」と同じ。角の丸みは端末が付ける -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#086a9a"/>
+      <stop offset="0.6" stop-color="#0393bc"/>
+      <stop offset="0.9" stop-color="#a9d7e0" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#a9d7e0"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a96c0"/>
+      <stop offset="0.05" stop-color="#0f78b0"/>
+      <stop offset="0.35" stop-color="#0966a3"/>
+      <stop offset="1" stop-color="#05498a"/>
+    </linearGradient>
+    <!-- 海の光のむら：横長のぼんやりした楕円 -->
+    <filter id="soft" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="80 16"/>
+    </filter>
+    <linearGradient id="hz" x1="0" y1="595" x2="0" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#e6f6fa" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="635" fill="url(#sky)"/>
+  <rect y="635" width="1024" height="389" fill="url(#sea)"/>
+  <g fill="#a8d8ea" filter="url(#soft)">
+    <ellipse cx="640" cy="715" rx="340" ry="22" opacity="0.45"/>
+    <ellipse cx="330" cy="790" rx="300" ry="24" opacity="0.32"/>
+    <ellipse cx="560" cy="880" rx="360" ry="26" opacity="0.24"/>
+    <ellipse cx="250" cy="960" rx="260" ry="22" opacity="0.18"/>
+  </g>
+  <rect y="595" width="1024" height="80" fill="url(#hz)"/>
+</svg>

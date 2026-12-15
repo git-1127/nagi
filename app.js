@@ -387,6 +387,53 @@ document.addEventListener('visibilitychange', () => {
 document.getElementById('btn-toggle').addEventListener('click', onToggle);
 document.getElementById('btn-next').addEventListener('click', onNext);
 
+/* ---------- 画面を消さない（要件定義書 F9・N4） ----------
+   Screen Wake Lock で画面が暗くならないようにする。画面から離れると外れるので、戻ったらかけ直す。
+   使えない端末では、開いたときに案内を数秒出す。 */
+const NOTE_MS = 8000;
+let wakeLock = null;
+let noteTimer;
+
+function showWakeNote() {
+  const note = document.getElementById('wake-note');
+  note.hidden = false;
+  note.classList.remove('fade');
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    note.classList.add('fade');
+    noteTimer = setTimeout(() => { note.hidden = true; }, 600);
+  }, NOTE_MS);
+}
+
+let wakeAsking = false;
+async function keepAwake() {
+  if (document.hidden || wakeLock || wakeAsking) return;
+  if (!('wakeLock' in navigator)) { showWakeNote(); return; }
+  wakeAsking = true;
+  // 返事がなかなか来ないときも、案内を出す（かけられたら消す）
+  const slow = setTimeout(() => { if (!wakeLock) showWakeNote(); }, 3000);
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+    document.getElementById('wake-note').hidden = true;
+  } catch (e) {
+    // 端末によっては、画面をタップした後でないとかけられない。タップでもう一度試す
+    showWakeNote();
+  } finally {
+    clearTimeout(slow);
+    wakeAsking = false;
+  }
+}
+
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('click', keepAwake);
+
+/* ---------- オフライン（要件定義書 N6） ---------- */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
 resetTimer();
 face.dataset.mode = settings.mode; // 前回のモードで開く（初めては時計モード）
 tick();
+keepAwake();
