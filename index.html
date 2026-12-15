@@ -87,12 +87,28 @@
           <button type="button" role="radio" data-key="breakMin" data-value="10">10<span class="unit">分</span></button>
         </div>
       </div>
-      <!-- BGM のオン・オフと音量（要件定義書 v1.15、F16） -->
+      <!-- BGM のオン・オフ、曲調、雰囲気、音量（要件定義書 v1.16、F16） -->
       <div class="row">
         <span class="label">BGM</span>
         <div class="seg" role="radiogroup" aria-label="BGM">
           <button type="button" role="radio" data-key="bgm" data-value="off">オフ</button>
           <button type="button" role="radio" data-key="bgm" data-value="on">オン</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">BGM の曲調</span>
+        <div class="seg" role="radiogroup" aria-label="BGM の曲調">
+          <button type="button" role="radio" data-key="bgmGenre" data-value="house">ディープハウス</button>
+          <button type="button" role="radio" data-key="bgmGenre" data-value="lofi">ローファイ</button>
+          <button type="button" role="radio" data-key="bgmGenre" data-value="chill">チルウェイヴ</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">BGM の雰囲気</span>
+        <div class="seg" role="radiogroup" aria-label="BGM の雰囲気">
+          <button type="button" role="radio" data-key="bgmMood" data-value="bright">明るい</button>
+          <button type="button" role="radio" data-key="bgmMood" data-value="calm">落ち着いた</button>
+          <button type="button" role="radio" data-key="bgmMood" data-value="quiet">静か</button>
         </div>
       </div>
       <div class="row">

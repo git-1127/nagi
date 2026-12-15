@@ -267,7 +267,7 @@ body {
 /* 設定を開いている間は、タイマーの文字を隠して、空と海だけにする（別の画面） */
 body.in-settings #face { visibility: hidden; }
 #settings .panel {
-  width: min(720px, 86vw);
+  width: min(820px, 90vw);
   max-height: calc(94 * var(--vh));
   overflow-y: auto;
   padding: clamp(10px, calc(3 * var(--vh)), 28px) clamp(16px, 3vw, 36px);
@@ -284,10 +284,10 @@ body.in-settings #face { visibility: hidden; }
   display: flex;
   align-items: center;
   gap: 0.6em;
-  min-height: max(calc(7 * var(--vh)), 40px);
+  min-height: max(calc(7 * var(--vh)), 34px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
-#settings .label { flex: 1; }
+#settings .label { flex: 1; white-space: nowrap; }
 #settings button {
   font: inherit;
   color: #fff;

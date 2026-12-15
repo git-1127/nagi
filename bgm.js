@@ -5,44 +5,205 @@
    エレクトリックピアノ風の和音、短い和音（スタブ）、アルペジオ、波のような空気感。
    和音の進み方を 8 小節ごとに選び直し、32 小節ごとに「静かな部分」を入れて、くり返しに聞こえにくくする。
 
+   種類（STYLES）：曲調3つ（house ディープハウス／lofi ローファイ・ヒップホップ／chill チルウェイヴ）
+   × 雰囲気3つ（bright 明るい／calm 落ち着いた／quiet 静か）の9種類。名前は「曲調_雰囲気」。
+   雰囲気は、明るい → 落ち着いた → 静か の順に、テンポを下げ、リズムとベースを減らし、和音を暗く、音をこもらせる。
+
    軽くするしくみ（N9）：楽器の音は、鳴らし始める前に一度だけ作って（前もって録音のように書き出して）おき、
    鳴らすときはそれを再生するだけにする。毎回たくさんの音を合成しないので、iPhone・iPad でも重くなりにくい。 */
 
 const NagiBGM = (() => {
-  const BPM = 118;
-  const BEAT = 60 / BPM;       // 1拍の長さ（秒）
-  const STEP = BEAT / 4;       // 16分音符の長さ
-  const SWING = STEP * 0.12;   // 裏の16分を少し遅らせて、揺れを出す
-  const PAD_LEN = BEAT * 8;    // 1つの和音の長さ（2 小節）
-
-  // 和音（MIDI の番号）。root はベースの音、notes は和音の音
+  /* ---------- 和音（MIDI の番号）。root はベースの音、notes は和音の音 ---------- */
   const CH = {
-    Am9:   { root: 33, notes: [55, 60, 64, 71] },
-    Fmaj9: { root: 29, notes: [57, 60, 64, 67] },
-    Dm9:   { root: 26, notes: [53, 57, 60, 64] },
-    Em7:   { root: 28, notes: [55, 59, 62, 67] },
-    Cmaj9: { root: 24, notes: [55, 59, 62, 64] },
-    G6:    { root: 31, notes: [55, 59, 62, 64] },
+    // A マイナーのまわり（明るめ）
+    Am9:    { root: 33, notes: [55, 60, 64, 71] },
+    Fmaj9:  { root: 29, notes: [57, 60, 64, 67] },
+    Dm9:    { root: 26, notes: [53, 57, 60, 64] },
+    Em7:    { root: 28, notes: [55, 59, 62, 67] },
+    Cmaj9:  { root: 24, notes: [55, 59, 62, 64] },
+    G6:     { root: 31, notes: [55, 59, 62, 64] },
+    // D マイナーのまわり（落ち着いた、少し暗め）
+    Bbmaj9: { root: 22, notes: [53, 57, 60, 62] },
+    Gm9:    { root: 31, notes: [53, 57, 58, 62] },
+    Am7:    { root: 33, notes: [55, 60, 64, 67] },
+    Fmaj7:  { root: 29, notes: [57, 60, 64, 65] },
+    Dm7:    { root: 26, notes: [53, 57, 60, 62] },
+    // ジャズっぽい和音（ローファイ・ヒップホップ）
+    G13:    { root: 31, notes: [53, 57, 59, 64] },
   };
-  // 1つの和音は 2 小節。4 つで 8 小節
-  const PROGS = [
-    ['Am9', 'Fmaj9', 'Dm9', 'Em7'],
-    ['Dm9', 'Em7', 'Fmaj9', 'Am9'],
-    ['Fmaj9', 'Em7', 'Dm9', 'Am9'],
-    ['Am9', 'Dm9', 'Cmaj9', 'Fmaj9'],
-    ['Fmaj9', 'G6', 'Em7', 'Am9'],
-  ];
-  // ベースの形（16分の位置、ルートからの音程、長さ）
-  const BASS = [
-    [[2, 0, 1.5], [6, 0, 1.5], [10, 0, 1.5], [14, 0, 1.5]],
-    [[2, 0, 1.5], [6, 12, 1], [8, 0, 1], [10, 0, 1.5], [14, 7, 1.5]],
-    [[3, 0, 2], [7, 0, 1], [10, 0, 1.5], [13, 12, 1], [14, 0, 1.5]],
-  ];
-  // スタブの形（16分の位置）
-  const STABS = [[3, 10], [2, 7, 11], [6, 14], [3, 6, 11]];
+
+  /* ---------- 曲調 ----------
+     bpm：速さ。progs：和音の進み方（1つの和音は 2 小節、4 つで 8 小節）。
+     part(bar)：32 小節のまとまりの中で、どの楽器をどのくらい鳴らすか。 */
+  const STYLES = {
+    // 明るい（これまでの音）：テンポ 118、4つ打ち、手拍子、短い和音、8分のアルペジオ
+    house_bright: {
+      bpm: 118,
+      progs: [
+        ['Am9', 'Fmaj9', 'Dm9', 'Em7'],
+        ['Dm9', 'Em7', 'Fmaj9', 'Am9'],
+        ['Fmaj9', 'Em7', 'Dm9', 'Am9'],
+        ['Am9', 'Dm9', 'Cmaj9', 'Fmaj9'],
+        ['Fmaj9', 'G6', 'Em7', 'Am9'],
+      ],
+      bass: [
+        [[2, 0, 1.5], [6, 0, 1.5], [10, 0, 1.5], [14, 0, 1.5]],
+        [[2, 0, 1.5], [6, 12, 1], [8, 0, 1], [10, 0, 1.5], [14, 7, 1.5]],
+        [[3, 0, 2], [7, 0, 1], [10, 0, 1.5], [13, 12, 1], [14, 0, 1.5]],
+      ],
+      stabs: [[3, 10], [2, 7, 11], [6, 14], [3, 6, 11]],
+      padCut: 1.6, padRev: 0.6, atmos: 0.05, master: 1, warm: 9000,
+      part(b) {
+        if (b < 4) return { kick: 0, bass: 0, hatO: 0.05, hatC: 0, shaker: 0, clap: 0, stabs: 0, arp: 0, keys2: 0.7 }; // はじまり
+        if (b >= 20 && b < 24) return { kick: 0, bass: 0, hatO: 0, hatC: 0, shaker: 0, clap: 0, stabs: 1, arp: 0, keys2: 0.7 }; // 静かな部分
+        if (b >= 24 && b < 26) return { kick: 1, bass: 1, hatO: 0.05, hatC: 0, shaker: 0, clap: 0, stabs: 1, arp: 0, keys2: 0.7 };
+        return { kick: 1, bass: 1, hatO: 0.09, hatC: 1, shaker: 1, clap: 1, stabs: b >= 8 ? 1 : 0, arp: b >= 8 ? 1 : 0, keys2: 0.7 };
+      },
+      arpEvery: 2, arpProb: 1, arpGain: 0.9,
+    },
+    // 少し落ち着いた：テンポ 108、D マイナーのまわり。手拍子と短い和音はなし。
+    // キックとハイハットは控えめに、和音はこもらせて響きを長く。アルペジオは4分でまばらに
+    house_calm: {
+      bpm: 108,
+      progs: [
+        ['Dm9', 'Bbmaj9', 'Gm9', 'Am7'],
+        ['Dm9', 'Gm9', 'Bbmaj9', 'Am7'],
+        ['Fmaj7', 'Am7', 'Dm9', 'Dm9'],
+        ['Gm9', 'Am7', 'Bbmaj9', 'Dm9'],
+      ],
+      bass: [
+        [[2, 0, 2], [10, 0, 2]],
+        [[2, 0, 2], [6, 0, 1.5], [10, 0, 2]],
+        [[3, 0, 2], [10, 0, 2], [14, 7, 1.5]],
+      ],
+      stabs: [[]],
+      padCut: 1.15, padRev: 0.8, atmos: 0.06, master: 1.15, warm: 6500,
+      part(b) {
+        if (b < 4) return { kick: 0, bass: 0, hatO: 0, hatC: 0, shaker: 0, clap: 0, stabs: 0, arp: 0, keys2: 0.6 };
+        if (b >= 20 && b < 24) return { kick: 0, bass: 0, hatO: 0, hatC: 0, shaker: 0, clap: 0, stabs: 0, arp: 1, keys2: 0.6 };
+        return { kick: 0.7, bass: 0.85, hatO: 0.05, hatC: 0, shaker: 0.6, clap: 0, stabs: 0, arp: b >= 8 ? 1 : 0, keys2: 0.6 };
+      },
+      arpEvery: 4, arpProb: 0.6, arpGain: 0.8,
+    },
+    // さらに落ち着いた：テンポ 84、リズム（キック・ハイハット・手拍子）はなし。
+    // こもった和音とエレクトリックピアノ、ゆっくりのアルペジオ、波の音を大きめに。アンビエント（環境音楽）に近い
+    house_quiet: {
+      bpm: 84,
+      progs: [
+        ['Dm9', 'Bbmaj9', 'Fmaj7', 'Am7'],
+        ['Dm7', 'Gm9', 'Bbmaj9', 'Am7'],
+        ['Bbmaj9', 'Fmaj7', 'Gm9', 'Dm9'],
+      ],
+      bass: [[]],
+      stabs: [[]],
+      padCut: 0.8, padRev: 0.9, atmos: 0.11, master: 2.0, warm: 5000,
+      part(b) {
+        return { kick: 0, bass: 0, hatO: 0, hatC: 0, shaker: 0, clap: 0, stabs: 0, arp: (b % 32) >= 8 ? 1 : 0, keys2: 0.5 };
+      },
+      arpEvery: 4, arpProb: 0.45, arpGain: 0.7,
+    },
+    // ローファイ・ヒップホップ（明るい）：テンポ 84。跳ねるリズム（ブーンバップ）、ジャズっぽい和音のエレクトリックピアノ、
+    // まるいベース、レコードの「プチプチ」というノイズ。高い音をおさえて、こもった音にする
+    lofi_bright: {
+      genre: 'lofi',
+      bpm: 84,
+      progs: [
+        ['Dm9', 'G13', 'Cmaj9', 'Am9'],
+        ['Fmaj9', 'Em7', 'Dm9', 'G13'],
+        ['Cmaj9', 'Am9', 'Dm9', 'G13'],
+      ],
+      bass: [[]], stabs: [[]],
+      kick: { f0: 120, f1: 56, dec: 0.55, click: 0.05, punch: 0.45 },
+      bassSteps: 4,
+      padCut: 0.9, padRev: 0.5, atmos: 0, master: 1.12, warm: 4200, crackle: 0.6,
+      arpEvery: 4, arpProb: 0.35, arpGain: 0.8,
+      drums: 1, ghost: 1, bassLv: 1, keysLv: 1,
+    },
+    // ローファイ・ヒップホップ（落ち着いた）：テンポ 76。D マイナーのまわりの和音。キックとスネアを控えめに、ベースは1小節に1つ
+    lofi_calm: {
+      genre: 'lofi',
+      bpm: 76,
+      progs: [
+        ['Dm9', 'Gm9', 'Bbmaj9', 'Am7'],
+        ['Gm9', 'Am7', 'Dm9', 'Dm9'],
+        ['Bbmaj9', 'Am7', 'Gm9', 'Dm9'],
+      ],
+      bass: [[]], stabs: [[]],
+      kick: { f0: 115, f1: 55, dec: 0.55, click: 0.03, punch: 0.4 },
+      bassSteps: 4,
+      padCut: 0.8, padRev: 0.6, atmos: 0, master: 1.25, warm: 3600, crackle: 0.5,
+      arpEvery: 4, arpProb: 0.25, arpGain: 0.75,
+      drums: 0.7, ghost: 0, bassLv: 0.8, keysLv: 0.8,
+    },
+    // ローファイ・ヒップホップ（静か）：テンポ 66。リズムとベースはなし。こもったエレクトリックピアノと和音、レコードのプチプチ
+    lofi_quiet: {
+      genre: 'lofi',
+      bpm: 66,
+      progs: [
+        ['Dm9', 'Bbmaj9', 'Fmaj7', 'Am7'],
+        ['Gm9', 'Bbmaj9', 'Dm7', 'Am7'],
+      ],
+      bass: [[]], stabs: [[]],
+      bassSteps: 4,
+      padCut: 0.75, padRev: 0.8, atmos: 0, master: 2.1, warm: 3200, crackle: 0.45,
+      arpEvery: 4, arpProb: 0.2, arpGain: 0.7,
+      drums: 0, ghost: 0, bassLv: 0, keysLv: 0.6,
+    },
+    // チルウェイヴ（明るい）：テンポ 100。80年代風のやわらかいシンセ。明るい和音を広げ、
+    // 8分で刻むベースと、やまびこの付いた細かいシンセのフレーズ。スネアは響きを長く
+    chill_bright: {
+      genre: 'chill',
+      bpm: 100,
+      progs: [
+        ['Cmaj9', 'G6', 'Am9', 'Fmaj9'],
+        ['Fmaj9', 'G6', 'Em7', 'Am9'],
+        ['Am9', 'Fmaj9', 'Cmaj9', 'G6'],
+      ],
+      bass: [[]], stabs: [[]],
+      kick: { f0: 150, f1: 60, dec: 0.4, click: 0.08, punch: 0.3 },
+      padCut: 2.2, padRev: 0.7, atmos: 0, master: 0.85, warm: 7000,
+      arpEvery: 1, arpProb: 0.9, arpGain: 0.55, arpWave: 'square',
+      drums: 1, bassLv: 1, bassEvery: 2,
+    },
+    // チルウェイヴ（落ち着いた）：テンポ 92。D マイナーのまわり。キックは1小節に1つ、ベースは4分で、フレーズは8分でまばらに
+    chill_calm: {
+      genre: 'chill',
+      bpm: 92,
+      progs: [
+        ['Dm9', 'Bbmaj9', 'Fmaj7', 'Am7'],
+        ['Bbmaj9', 'Am7', 'Gm9', 'Dm9'],
+        ['Fmaj7', 'Gm9', 'Am7', 'Dm9'],
+      ],
+      bass: [[]], stabs: [[]],
+      kick: { f0: 140, f1: 58, dec: 0.45, click: 0.05, punch: 0.3 },
+      padCut: 1.5, padRev: 0.8, atmos: 0, master: 0.95, warm: 5500,
+      arpEvery: 2, arpProb: 0.7, arpGain: 0.5, arpWave: 'square',
+      drums: 0.7, halfKick: 1, bassLv: 0.8, bassEvery: 4,
+    },
+    // チルウェイヴ（静か）：テンポ 80。リズムとベースはなし。広がる和音と、ゆっくりのシンセのフレーズ
+    chill_quiet: {
+      genre: 'chill',
+      bpm: 80,
+      progs: [
+        ['Dm9', 'Bbmaj9', 'Fmaj7', 'Am7'],
+        ['Gm9', 'Bbmaj9', 'Dm7', 'Am7'],
+      ],
+      bass: [[]], stabs: [[]],
+      padCut: 1.1, padRev: 0.9, atmos: 0, master: 2.0, warm: 4500,
+      arpEvery: 4, arpProb: 0.5, arpGain: 0.5, arpWave: 'square',
+      drums: 0, bassLv: 0, bassEvery: 4,
+    },
+  };
 
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  // 速さから、1拍・16分音符・1つの和音の長さを決める
+  function timing(style) {
+    const BEAT = 60 / style.bpm;
+    const STEP = BEAT / 4;
+    return { BEAT, STEP, SWING: STEP * 0.12, PAD_LEN: BEAT * 8, BASS_STEPS: style.bassSteps || 2 };
+  }
 
   /* ---------- 楽器の音を作る（前もって一度だけ） ----------
      どれも c（OfflineAudioContext）の上で、時刻 0 から鳴らして out につなぐ */
@@ -61,24 +222,25 @@ const NagiBGM = (() => {
     return s;
   }
 
-  function makeKick(c, out) {
-    // スマートフォンやノートパソコンのスピーカーでも聞こえるよう、胴の音を 60Hz より上に置く
+  const KICK = { f0: 160, f1: 62, dec: 0.48, click: 0.12, punch: 0.35 };
+  function makeKick(c, out, k0 = KICK) {
+    // スマートフォンやノートパソコンのスピーカーでも聞こえるよう、胴の音を 60Hz 前後より上に置く
     const o = c.createOscillator();
     const a = gn(c, 0);
-    o.frequency.setValueAtTime(160, 0);
-    o.frequency.exponentialRampToValueAtTime(62, 0.09);
+    o.frequency.setValueAtTime(k0.f0, 0);
+    o.frequency.exponentialRampToValueAtTime(k0.f1, 0.09);
     a.gain.setValueAtTime(0.0001, 0);
     a.gain.exponentialRampToValueAtTime(0.95, 0.005);
-    a.gain.exponentialRampToValueAtTime(0.0001, 0.48);
+    a.gain.exponentialRampToValueAtTime(0.0001, k0.dec);
     o.connect(a).connect(out);
-    o.start(0); o.stop(0.5);
+    o.start(0); o.stop(k0.dec + 0.02);
     // 頭の「コッ」という小さな音で、輪郭を出す
     const k = c.createOscillator();
     k.type = 'triangle';
     k.frequency.setValueAtTime(1600, 0);
     k.frequency.exponentialRampToValueAtTime(220, 0.02);
     const ka = gn(c, 0);
-    ka.gain.setValueAtTime(0.12, 0);
+    ka.gain.setValueAtTime(k0.click, 0);
     ka.gain.exponentialRampToValueAtTime(0.0001, 0.03);
     k.connect(ka).connect(out);
     k.start(0); k.stop(0.04);
@@ -88,7 +250,7 @@ const NagiBGM = (() => {
     p.frequency.exponentialRampToValueAtTime(95, 0.06);
     const pa = gn(c, 0);
     pa.gain.setValueAtTime(0.0001, 0);
-    pa.gain.exponentialRampToValueAtTime(0.35, 0.004);
+    pa.gain.exponentialRampToValueAtTime(k0.punch, 0.004);
     pa.gain.exponentialRampToValueAtTime(0.0001, 0.14);
     p.connect(pa).connect(out);
     p.start(0); p.stop(0.16);
@@ -121,6 +283,81 @@ const NagiBGM = (() => {
     s.start(0); s.stop(0.09);
   }
 
+  // スネア（ローファイ・チルウェイヴ）：「トン」という音が中心。ノイズは少しだけ、低めで短く
+  // （ノイズが多いと「ザー」という音に聞こえるため）
+  function makeSnare(c, out) {
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3200;
+    lp.connect(out);
+    const s = noiseSrc(c, 0.2);
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1200;
+    bp.Q.value = 1.2;
+    const a = gn(c, 0);
+    a.gain.setValueAtTime(0.0001, 0);
+    a.gain.exponentialRampToValueAtTime(0.16, 0.002);
+    a.gain.exponentialRampToValueAtTime(0.0001, 0.07);
+    s.connect(bp).connect(a).connect(lp);
+    s.start(0); s.stop(0.1);
+    [[200, 175, 0.45], [330, 290, 0.15]].forEach(([f0, f1, v]) => {
+      const o = c.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f0, 0);
+      o.frequency.exponentialRampToValueAtTime(f1, 0.05);
+      const oa = gn(c, 0);
+      oa.gain.setValueAtTime(0.0001, 0);
+      oa.gain.exponentialRampToValueAtTime(v, 0.003);
+      oa.gain.exponentialRampToValueAtTime(0.0001, 0.14);
+      o.connect(oa).connect(lp);
+      o.start(0); o.stop(0.16);
+    });
+  }
+
+  // レコードの「プチプチ」というノイズ（4秒分。くり返して使う）。「サー」という音は入れない
+  function makeCrackle(c, out) {
+    const len = Math.ceil(c.sampleRate * 4);
+    const b = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch);
+      const pops = Math.floor(4 * 10);
+      for (let k = 0; k < pops; k++) {
+        const at = Math.floor(Math.random() * (len - 40));
+        const amp = (0.03 + Math.random() * 0.12) * (Math.random() < 0.5 ? -1 : 1);
+        for (let i = 0; i < 30; i++) d[at + i] += amp * Math.exp(-i / 6);
+      }
+    }
+    const s = c.createBufferSource();
+    s.buffer = b;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3000;
+    s.connect(lp).connect(out);
+    s.start(0);
+  }
+
+  // チルウェイヴのシンセのフレーズ（四角い波を2つ少しずらして重ね、やわらかくこもらせる）
+  function makeLead(c, out, m) {
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2600, 0);
+    lp.frequency.exponentialRampToValueAtTime(1200, 0.3);
+    const a = gn(c, 0);
+    a.gain.setValueAtTime(0.0001, 0);
+    a.gain.exponentialRampToValueAtTime(0.03, 0.005);
+    a.gain.exponentialRampToValueAtTime(0.0001, 0.35);
+    lp.connect(a).connect(out);
+    [-7, 7].forEach((cents) => {
+      const o = c.createOscillator();
+      o.type = 'square';
+      o.frequency.value = hz(m);
+      o.detune.value = cents;
+      o.connect(lp);
+      o.start(0); o.stop(0.37);
+    });
+  }
+
   function makeClap(c, out) {
     const s = noiseSrc(c, 0.3);
     const bp = c.createBiquadFilter();
@@ -141,7 +378,7 @@ const NagiBGM = (() => {
   }
 
   // ベース：一番長い音（16分2つ分）で作り、短い音は鳴らすときに早めに小さくする
-  function makeBass(c, out, m) {
+  function makeBass(c, out, m, T) {
     // 中心の音は 65〜110Hz（小さいスピーカーでも鳴る高さ）。1オクターブ下の音は、うすく支えるだけ
     const lp = c.createBiquadFilter();
     lp.type = 'lowpass';
@@ -150,26 +387,26 @@ const NagiBGM = (() => {
     const a = gn(c, 0);
     a.gain.setValueAtTime(0.0001, 0);
     a.gain.exponentialRampToValueAtTime(0.8, 0.01);
-    a.gain.setTargetAtTime(0.0001, STEP * 2 * 0.85, 0.07);
+    a.gain.setTargetAtTime(0.0001, T.STEP * T.BASS_STEPS * 0.85, 0.07);
     lp.connect(a).connect(out);
     [[m + 12, 'sine', 1], [m, 'sine', 0.45], [m + 24, 'triangle', 0.18], [m + 12, 'sawtooth', 0.35]].forEach(([n, type, v]) => {
       const o = c.createOscillator();
       o.type = type;
       o.frequency.value = hz(n);
       o.connect(gn(c, v)).connect(lp);
-      o.start(0); o.stop(STEP * 2 + 0.4);
+      o.start(0); o.stop(T.STEP * T.BASS_STEPS + 0.4);
     });
   }
 
   // やわらかい和音：こもり具合（フィルター）は、鳴らすときにかける
-  function makePad(c, out, ch) {
+  function makePad(c, out, ch, T) {
     const a = gn(c, 0);
     a.gain.setValueAtTime(0.0001, 0);
     a.gain.linearRampToValueAtTime(0.055, 1.0);
-    a.gain.setValueAtTime(0.055, PAD_LEN - 0.2);
-    a.gain.linearRampToValueAtTime(0.0001, PAD_LEN + 1.2);
+    a.gain.setValueAtTime(0.055, T.PAD_LEN - 0.2);
+    a.gain.linearRampToValueAtTime(0.0001, T.PAD_LEN + 1.2);
     a.connect(out);
-    const end = PAD_LEN + 1.3;
+    const end = T.PAD_LEN + 1.3;
     // 和音の音ごとに、少しずらした音を左・右・真ん中に置いて広げる
     ch.notes.forEach((m, i) => {
       [[-12, -0.75, 'sawtooth'], [12, 0.75, 'sawtooth'], [0, (i % 2 ? 0.3 : -0.3), 'triangle']].forEach(([cents, p, type]) => {
@@ -261,42 +498,56 @@ const NagiBGM = (() => {
     o.start(0); o2.start(0); o.stop(0.3); o2.stop(0.3);
   }
 
-  // アルペジオで使う音（和音の音を1オクターブ上げたもの、さらにその上）
+  // アルペジオで使う音（和音の音を1オクターブ上げて、上がって下がる）
   function arpSeq(ch) {
     const n = ch.notes;
     return [n[0], n[1], n[2], n[3], n[0] + 12, n[3], n[2], n[1]].map((x) => x + 12);
   }
 
-  /* 楽器の音を、まとめて前もって作る。同じ速さ（サンプルレート）なら、2回目からは作り直さない */
+  // その曲調で使う和音の名前
+  function chordsOf(style) {
+    const s = new Set();
+    style.progs.forEach((p) => p.forEach((k) => s.add(k)));
+    return [...s];
+  }
+
+  /* 楽器の音を、まとめて前もって作る。同じ曲調・同じ速さ（サンプルレート）なら、2回目からは作り直さない */
   const made = {};
-  async function prepare(sr) {
-    if (made[sr]) return made[sr];
+  async function prepare(sr, styleName = current) {
+    const id = `${styleName}@${sr}`;
+    if (made[id]) return made[id];
+    const style = STYLES[styleName];
+    const T = timing(style);
     const bake = (sec, fn, ch = 2) => {
       const c = new OfflineAudioContext(ch, Math.ceil(sr * sec), sr);
       fn(c, c.destination);
       return c.startRendering();
     };
+    const keys = chordsOf(style);
     const jobs = {};
-    jobs.kick = bake(0.5, makeKick, 1);
+    jobs.kick = bake(0.7, (c, o) => makeKick(c, o, style.kick || KICK), 1);
+    jobs.snare = Promise.all([0, 1].map(() => bake(0.3, makeSnare, 1)));
+    if (style.crackle) jobs.crackle = bake(4, makeCrackle, 2);
     jobs.clap = Promise.all([0, 1].map(() => bake(0.25, makeClap, 1)));
     jobs.hatC = Promise.all([0, 1, 2].map(() => bake(0.06, (c, o) => makeHat(c, o, false), 1)));
     jobs.hatO = Promise.all([0, 1, 2].map(() => bake(0.2, (c, o) => makeHat(c, o, true), 1)));
     jobs.shaker = Promise.all([0, 1, 2].map(() => bake(0.09, makeShaker, 1)));
     const bassNotes = new Set();
     const arpNotes = new Set();
-    Object.values(CH).forEach((ch) => {
-      [0, 7, 12].forEach((iv) => bassNotes.add(ch.root + iv));
-      arpSeq(ch).forEach((m) => arpNotes.add(m));
+    keys.forEach((k) => {
+      [0, 7, 12].forEach((iv) => bassNotes.add(CH[k].root + iv));
+      arpSeq(CH[k]).forEach((m) => arpNotes.add(m));
     });
     jobs.bass = {};
-    bassNotes.forEach((m) => { jobs.bass[m] = bake(STEP * 2 + 0.4, (c, o) => makeBass(c, o, m), 1); });
+    bassNotes.forEach((m) => { jobs.bass[m] = bake(T.STEP * T.BASS_STEPS + 0.4, (c, o) => makeBass(c, o, m, T), 1); });
     jobs.arp = {};
-    arpNotes.forEach((m) => { jobs.arp[m] = bake(0.3, (c, o) => makeArp(c, o, m), 1); });
+    const arpMaker = style.arpWave === 'square' ? makeLead : makeArp;
+    arpNotes.forEach((m) => { jobs.arp[m] = bake(0.4, (c, o) => arpMaker(c, o, m), 1); });
     jobs.pad = {}; jobs.keys = {}; jobs.stab = {};
-    Object.entries(CH).forEach(([k, ch]) => {
-      jobs.pad[k] = bake(PAD_LEN + 1.3, (c, o) => makePad(c, o, ch), 2);
-      jobs.keys[k] = bake(2.8, (c, o) => makeKeys(c, o, ch), 2);
-      jobs.stab[k] = bake(0.35, (c, o) => makeStab(c, o, ch), 1);
+    keys.forEach((k) => {
+      jobs.pad[k] = bake(T.PAD_LEN + 1.3, (c, o) => makePad(c, o, CH[k], T), 2);
+      jobs.keys[k] = bake(2.8, (c, o) => makeKeys(c, o, CH[k]), 2);
+      jobs.stab[k] = bake(0.35, (c, o) => makeStab(c, o, CH[k]), 1);
     });
     // すべてできあがるのを待つ
     const S = {};
@@ -307,14 +558,15 @@ const NagiBGM = (() => {
         for (const [k2, p] of Object.entries(val)) S[key][k2] = await p;
       }
     }
-    made[sr] = S;
+    made[id] = S;
     return S;
   }
 
   /* ---------- 鳴らす仕組み ----------
      ctx（AudioContext か OfflineAudioContext）の上に、響き・やまびこ・音のまとめを組み立て、
      前もって作った音（S）を、決まった時刻に再生する */
-  function build(ctx, out, S) {
+  function build(ctx, out, S, style) {
+    const T = timing(style);
     const g = (v) => gn(ctx, v);
 
     // 残響（部屋の響き）：だんだん小さくなるノイズを使う
@@ -345,16 +597,17 @@ const NagiBGM = (() => {
     comp.ratio.value = 2.5;
     comp.attack.value = 0.01;
     comp.release.value = 0.25;
-    const warm = ctx.createBiquadFilter(); // 高い音を少しおさえて、やわらかく
+    const warm = ctx.createBiquadFilter(); // 高い音をおさえて、やわらかく（落ち着いた曲調ほど強く）
     warm.type = 'lowpass';
-    warm.frequency.value = 9000;
-    bus.connect(lowShelf).connect(shaper).connect(comp).connect(warm).connect(out);
+    warm.frequency.value = style.warm;
+    const level = g(style.master); // 曲調ごとの音量の差をそろえる
+    bus.connect(lowShelf).connect(shaper).connect(comp).connect(warm).connect(level).connect(out);
 
     rev.connect(g(0.35)).connect(bus);
 
     // やまびこ（ディレイ）：付点8分
     const dly = ctx.createDelay(2);
-    dly.delayTime.value = STEP * 3;
+    dly.delayTime.value = T.STEP * 3;
     const dlyLp = ctx.createBiquadFilter();
     dlyLp.type = 'lowpass';
     dlyLp.frequency.value = 2200;
@@ -363,14 +616,16 @@ const NagiBGM = (() => {
 
     // 前もって作った音を、時刻 t に鳴らす
     function play(buf, t, o = {}) {
+      if (!buf) return;
       const s = ctx.createBufferSource();
       s.buffer = buf;
       let node = s;
-      if (o.filter) { node = node.connect(o.filter); }
-      const a = g(o.gain == null ? 1 : o.gain);
+      if (o.filter) node = node.connect(o.filter);
+      const gain = o.gain == null ? 1 : o.gain;
+      const a = g(gain);
       node = node.connect(a);
       if (o.endAt) { // 早めに小さくして終える
-        a.gain.setValueAtTime(o.gain == null ? 1 : o.gain, t);
+        a.gain.setValueAtTime(gain, t);
         a.gain.setTargetAtTime(0.0001, o.endAt, 0.07);
       }
       if (o.pan) {
@@ -381,6 +636,7 @@ const NagiBGM = (() => {
       node.connect(g(o.dry == null ? 1 : o.dry)).connect(bus);
       if (o.rev) node.connect(g(o.rev)).connect(rev);
       if (o.dly) node.connect(g(o.dly)).connect(dly);
+      if (o.loopFor) { s.loop = true; s.start(t); s.stop(t + o.loopFor); return; }
       s.start(t);
     }
 
@@ -401,7 +657,7 @@ const NagiBGM = (() => {
         for (let x = 0; x <= dur + 2; x += 0.5) {
           const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * (x + k * 2)) / period);
           const fade = Math.min(1, x / 2, (dur + 2 - x) / 2);
-          a.gain.linearRampToValueAtTime(0.0001 + 0.05 * w * w * Math.max(fade, 0), t + x);
+          a.gain.linearRampToValueAtTime(0.0001 + style.atmos * w * w * Math.max(fade, 0), t + x);
         }
         const pn = ctx.createStereoPanner();
         pn.pan.value = p;
@@ -414,18 +670,9 @@ const NagiBGM = (() => {
 
     /* ---- 並べ方 ---- */
     let progIdx = 0;
-    let prog = PROGS[0];
-    let bassShape = BASS[0];
-    let stabShape = STABS[0];
-
-    // 32 小節を1まとまりにして、どの楽器を鳴らすかを決める
-    function part(bar) {
-      const b = bar % 32;
-      if (b < 4) return { kick: false, bass: false, hats: 'light', clap: false, stabs: false }; // はじまり
-      if (b >= 20 && b < 24) return { kick: false, bass: false, hats: 'none', clap: false, stabs: true }; // 静かな部分
-      if (b >= 24 && b < 26) return { kick: true, bass: true, hats: 'light', clap: false, stabs: true };
-      return { kick: true, bass: true, hats: 'full', clap: true, stabs: b >= 8 };
-    }
+    let prog = style.progs[0];
+    let bassShape = style.bass[0];
+    let stabShape = style.stabs[0];
 
     // 和音のこもり具合を、32 小節かけてゆっくり変える
     function cutoffAt(bar) {
@@ -433,64 +680,134 @@ const NagiBGM = (() => {
       return 650 + 900 * (0.5 - 0.5 * Math.cos(2 * Math.PI * x));
     }
 
-    function playStep(step, bar, t) {
-      const p = part(bar);
-      const off = step % 2 === 1 ? SWING : 0;
-
+    // 8 小節ごとに、和音の進み方・ベース・スタブの形を選び直し、今の和音を返す
+    function chordAt(step, bar) {
       if (step === 0 && bar % 8 === 0 && bar > 0) {
-        // 8 小節ごとに、和音の進み方・ベース・スタブの形を選び直す
         let n;
-        do { n = Math.floor(Math.random() * PROGS.length); } while (n === progIdx);
+        do { n = Math.floor(Math.random() * style.progs.length); } while (n === progIdx && style.progs.length > 1);
         progIdx = n;
-        prog = PROGS[n];
-        bassShape = pick(BASS);
-        stabShape = pick(STABS);
+        prog = style.progs[n];
+        bassShape = pick(style.bass);
+        stabShape = pick(style.stabs);
       }
       const key = prog[Math.floor((bar % 8) / 2)]; // 2 小節ごとに次の和音
-      const ch = CH[key];
+      return { key, ch: CH[key] };
+    }
+
+    // やわらかい和音：こもり具合をゆっくり変える
+    function padAt(key, bar, t, gain = 1) {
+      const pc = cutoffAt(bar) * style.padCut;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.Q.value = 0.6;
+      lp.frequency.setValueAtTime(pc, t);
+      lp.frequency.linearRampToValueAtTime(pc * 1.3, t + T.PAD_LEN * 0.5);
+      lp.frequency.linearRampToValueAtTime(pc, t + T.PAD_LEN);
+      play(S.pad[key], t, { filter: lp, rev: style.padRev, gain });
+    }
+
+    function playStep(step, bar, t) {
+      if (style.genre === 'lofi') return lofiStep(step, bar, t);
+      if (style.genre === 'chill') return chillStep(step, bar, t);
+      houseStep(step, bar, t);
+    }
+
+    /* ローファイ・ヒップホップ */
+    function lofiStep(step, bar, t) {
+      const { key, ch } = chordAt(step, bar);
+      const b = bar % 32;
+      const drums = style.drums > 0 && b >= 4 && !(b >= 20 && b < 24); // はじまりと静かな部分は、リズムなし
+      const dv = style.drums;
+      const kv = style.keysLv;
+      const sw = step % 4 === 2 ? T.STEP * 0.45 : 0; // 8分の裏を遅らせて、跳ねる感じに
+      if (step === 0) {
+        if (bar % 2 === 0) padAt(key, bar, t, style.drums ? 0.6 : 0.9);
+        if (bar % 8 === 0 && S.crackle) play(S.crackle, t, { gain: style.crackle, loopFor: T.BEAT * 32 + 0.5 });
+        play(S.keys[key], t, { gain: 0.9 * kv, dry: 0.9, rev: 0.4 + (1 - kv) * 0.4, dly: 0.08 }); // 毎小節の頭に和音
+      }
+      if (step === 6 && Math.random() < 0.5 * kv) play(S.keys[key], t + sw, { gain: 0.45 * kv, dry: 0.9, rev: 0.4 });
+      if (step === 11 && style.ghost && Math.random() < 0.3) play(S.keys[key], t, { gain: 0.4, dry: 0.9, rev: 0.4 });
+      if (drums) {
+        if (step === 0 || (step === 10 && Math.random() < 0.85) || (style.ghost && step === 7 && Math.random() < 0.2)) play(S.kick, t, { gain: 0.9 * dv });
+        if (step === 4 || step === 12) play(pick(S.snare), t, { gain: 0.8 * dv, rev: 0.12 });
+        if (step % 2 === 0 && (style.ghost || step % 4 === 0)) play(pick(S.hatC), t + sw, { gain: (step % 4 === 0 ? 0.05 : 0.035) * dv, rev: 0.1 });
+      }
+      if (drums && style.bassLv) {
+        const bv = style.bassLv;
+        if (step === 0) play(S.bass[ch.root], t, { gain: 0.85 * bv, endAt: t + T.STEP * 3.2 });
+        if (style.ghost && step === 10) play(S.bass[ch.root], t, { gain: 0.8 * bv, endAt: t + T.STEP * 2 });
+        if (style.ghost && step === 14 && Math.random() < 0.5) play(S.bass[ch.root + 7], t, { gain: 0.7 * bv, endAt: t + T.STEP * 1.5 });
+      }
+      // 短いフレーズ：和音の音から、まばらに
+      if (((b >= 8 && b < 20) || b >= 26) && step % style.arpEvery === 0 && Math.random() < style.arpProb) {
+        const m = pick(arpSeq(ch));
+        play(S.arp[m], t + sw, { gain: style.arpGain, dry: 0.8, rev: 0.4, dly: 0.3, pan: Math.random() < 0.5 ? -0.3 : 0.3 });
+      }
+    }
+
+    /* チルウェイヴ */
+    function chillStep(step, bar, t) {
+      const { key, ch } = chordAt(step, bar);
+      const b = bar % 32;
+      const drums = style.drums > 0 && b >= 4 && !(b >= 20 && b < 24);
+      const dv = style.drums;
+      if (step === 0) {
+        if (bar % 2 === 0) padAt(key, bar, t, 1);
+        if (bar % 8 === 0 && style.atmos) atmos(t, T.BEAT * 32);
+      }
+      if (drums) {
+        if (step === 0 || (step === 8 && !style.halfKick)) play(S.kick, t, { gain: 0.85 * dv });
+        if (style.halfKick ? step === 8 : (step === 4 || step === 12)) play(pick(S.snare), t, { gain: 0.6 * dv, dry: 0.9, rev: 0.3 }); // 少し響かせる
+        if (step % 4 === 2) play(pick(S.hatC), t, { gain: 0.03 * dv, rev: 0.05 }); // 短いハイハットを裏拍だけ
+      }
+      if (style.bassLv && b >= 2 && !(b >= 20 && b < 22) && step % style.bassEvery === 0) {
+        // 刻むベース。ところどころオクターブ上
+        const iv = style.bassEvery === 2 && (step === 6 || step === 14) ? 12 : 0;
+        play(S.bass[ch.root + iv], t, { gain: (drums ? 0.7 : 0.45) * style.bassLv, endAt: t + T.STEP * (style.bassEvery === 2 ? 1.5 : 3) });
+      }
+      if (((b >= 8 && b < 20) || b >= 26 || !style.drums) && b >= 4 && step % style.arpEvery === 0 && Math.random() < style.arpProb) {
+        const m = arpSeq(ch)[(step / style.arpEvery + (bar % 2) * 4) % 8];
+        play(S.arp[m], t, { gain: style.arpGain * (0.8 + Math.random() * 0.2), dry: 0.7, rev: 0.4, dly: 0.55, pan: step % 2 ? 0.45 : -0.45 });
+      }
+    }
+
+    /* ディープハウス */
+    function houseStep(step, bar, t) {
+      const p = style.part(bar % 32);
+      const off = step % 2 === 1 ? T.SWING : 0;
+      const { key, ch } = chordAt(step, bar);
 
       if (step === 0) {
         if (bar % 2 === 0) {
-          // やわらかい和音：こもり具合をゆっくり変える
-          const pc = cutoffAt(bar) * 1.6;
-          const lp = ctx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.Q.value = 0.6;
-          lp.frequency.setValueAtTime(pc, t);
-          lp.frequency.linearRampToValueAtTime(pc * 1.3, t + PAD_LEN * 0.5);
-          lp.frequency.linearRampToValueAtTime(pc, t + PAD_LEN);
-          play(S.pad[key], t, { filter: lp, rev: 0.6 });
+          padAt(key, bar, t);
           play(S.keys[key], t, { dry: 0.9, rev: 0.5, dly: 0.12 });
         }
-        if (bar % 8 === 0) atmos(t, BEAT * 32);
+        if (bar % 8 === 0) atmos(t, T.BEAT * 32);
       }
 
-      if (p.kick && step % 4 === 0) play(S.kick, t);
+      if (p.kick && step % 4 === 0) play(S.kick, t, { gain: p.kick });
       if (p.clap && (step === 4 || step === 12)) play(pick(S.clap), t, { dry: 0.8, rev: 0.45 });
-      if (p.hats !== 'none') {
-        if (step % 4 === 2) play(pick(S.hatO), t + off, { gain: p.hats === 'full' ? 0.09 : 0.05, rev: 0.15 }); // 裏の開いたハイハット
-        else if (p.hats === 'full' && step % 2 === 1) play(pick(S.hatC), t + off, { gain: 0.025 + Math.random() * 0.02, rev: 0.15 });
-      }
-      if (p.hats === 'full') play(pick(S.shaker), t + off, { gain: step % 2 === 1 ? 0.035 : 0.018, rev: 0.2, pan: 0.45 });
+      if (p.hatO && step % 4 === 2) play(pick(S.hatO), t + off, { gain: p.hatO, rev: 0.15 }); // 裏の開いたハイハット
+      if (p.hatC && step % 2 === 1 && step % 4 !== 2) play(pick(S.hatC), t + off, { gain: 0.025 + Math.random() * 0.02, rev: 0.15 });
+      if (p.shaker) play(pick(S.shaker), t + off, { gain: (step % 2 === 1 ? 0.035 : 0.018) * p.shaker, rev: 0.2, pan: 0.45 });
       if (p.bass) {
         bassShape.forEach(([s, iv, len]) => {
-          if (s === step) play(S.bass[ch.root + iv], t + off, { endAt: t + off + STEP * len * 0.85 });
+          if (s === step) play(S.bass[ch.root + iv], t + off, { gain: p.bass, endAt: t + off + T.STEP * len * 0.85 });
         });
       }
       if (p.stabs && stabShape.includes(step) && Math.random() < 0.85) {
         play(S.stab[key], t + off, { gain: 0.7 + Math.random() * 0.3, dry: 0.8, rev: 0.4, dly: 0.45 });
       }
       // エレクトリックピアノ風の和音：その次の小節の途中にも、弱く
-      if (step === 6 && bar % 2 === 1 && Math.random() < 0.7) play(S.keys[key], t + off, { gain: 0.6, dry: 0.9, rev: 0.5, dly: 0.12 });
-      // アルペジオ：盛り上がる部分だけ
-      const b32 = bar % 32;
-      if (((b32 >= 8 && b32 < 20) || b32 >= 26) && step % 2 === 0) {
-        const m = arpSeq(ch)[step / 2];
-        play(S.arp[m], t + off, { gain: 0.8 + Math.random() * 0.2, dry: 0.8, rev: 0.35, dly: 0.55, pan: step % 4 === 0 ? -0.5 : 0.5 });
+      if (step === 6 && bar % 2 === 1 && Math.random() < p.keys2) play(S.keys[key], t + off, { gain: 0.6, dry: 0.9, rev: 0.5, dly: 0.12 });
+      // アルペジオ
+      if (p.arp && step % style.arpEvery === 0 && Math.random() < style.arpProb) {
+        const m = arpSeq(ch)[(step / 2) % 8];
+        play(S.arp[m], t + off, { gain: style.arpGain * (0.85 + Math.random() * 0.15), dry: 0.8, rev: 0.45, dly: 0.55, pan: step % 4 === 0 ? -0.5 : 0.5 });
       }
     }
 
-    return { playStep };
+    return { playStep, STEP: T.STEP };
   }
 
   /* ---------- 再生と停止 ---------- */
@@ -503,13 +820,14 @@ const NagiBGM = (() => {
   let step = 0;
   let bar = 0;
   let volume = 0.5;
+  let current = 'house_bright';
   let onBar = null;
   let starting = false;
 
   function schedule() {
     while (nextTime < ctx.currentTime + 0.2) {
       engine.playStep(step, bar, nextTime);
-      nextTime += STEP;
+      nextTime += engine.STEP;
       step++;
       if (step === 16) {
         step = 0;
@@ -517,6 +835,27 @@ const NagiBGM = (() => {
         if (onBar) onBar(bar);
       }
     }
+  }
+
+  // 新しく組み立てて、曲の頭から流す（前の音は、ゆっくり小さくして消す）
+  async function begin() {
+    const S = await prepare(ctx.sampleRate, current);
+    const old = sess;
+    if (old) {
+      const t = ctx.currentTime;
+      old.gain.setValueAtTime(old.gain.value, t);
+      old.gain.linearRampToValueAtTime(0.0001, t + 1.5);
+      setTimeout(() => old.disconnect(), 1700);
+    }
+    sess = ctx.createGain();
+    sess.connect(vol);
+    const t = ctx.currentTime;
+    sess.gain.setValueAtTime(0.0001, t);
+    sess.gain.linearRampToValueAtTime(1, t + 1.5); // ゆっくり大きくする
+    engine = build(ctx, sess, S, STYLES[current]);
+    step = 0;
+    bar = 0;
+    nextTime = t + 0.15;
   }
 
   /* 鳴らし始める。iPhone・iPad では、画面をタップしたときに呼ぶ */
@@ -532,19 +871,10 @@ const NagiBGM = (() => {
         vol.connect(ctx.destination);
       }
       const resumed = ctx.resume(); // タップの中で、すぐに呼ぶ
-      const S = await prepare(ctx.sampleRate);
       await resumed;
-      // 鳴らすたびに新しく組み立てる（前に鳴らした音が残らないように）
-      if (sess) sess.disconnect();
-      sess = ctx.createGain();
-      sess.connect(vol);
-      engine = build(ctx, sess, S);
-      step = 0;
-      bar = 0;
-      nextTime = ctx.currentTime + 0.15;
       vol.gain.cancelScheduledValues(ctx.currentTime);
-      vol.gain.setValueAtTime(0.0001, ctx.currentTime);
-      vol.gain.linearRampToValueAtTime(volume, ctx.currentTime + 1.5); // ゆっくり大きくする
+      vol.gain.setValueAtTime(volume, ctx.currentTime);
+      await begin();
       timer = setInterval(schedule, 25);
       schedule();
     } finally {
@@ -568,6 +898,13 @@ const NagiBGM = (() => {
     }, 1200);
   }
 
+  /* 種類（曲調_雰囲気）を変える。流れているときは、入れ替えて頭から流す */
+  async function setStyle(name) {
+    if (!STYLES[name] || name === current) return;
+    current = name;
+    if (timer) await begin();
+  }
+
   /* 画面に戻ったときなどに、止められていたら動かし直す（タップのときに呼ぶ） */
   function wake() {
     if (ctx && timer && ctx.state !== 'running') ctx.resume();
@@ -579,15 +916,15 @@ const NagiBGM = (() => {
   }
 
   /* 確かめ用：音を鳴らさずに、秒数分の音を作って返す */
-  async function render(seconds, sampleRate = 22050) {
-    const S = await prepare(sampleRate);
+  async function render(seconds, sampleRate = 22050, styleName = current) {
+    const S = await prepare(sampleRate, styleName);
     const off = new OfflineAudioContext(2, Math.ceil(seconds * sampleRate), sampleRate);
     const v = off.createGain();
     v.gain.value = volume;
     v.connect(off.destination);
-    const e = build(off, v, S);
+    const e = build(off, v, S, STYLES[styleName]);
     let s = 0, b = 0;
-    for (let t = 0.05; t < seconds; t += STEP) {
+    for (let t = 0.05; t < seconds; t += e.STEP) {
       e.playStep(s, b, t);
       s++;
       if (s === 16) { s = 0; b++; }
@@ -596,10 +933,11 @@ const NagiBGM = (() => {
   }
 
   return {
-    start, stop, wake, setVolume, render, prepare,
+    start, stop, wake, setVolume, setStyle, render, prepare,
     get playing() { return !!timer; },
     get state() { return ctx ? ctx.state : 'none'; },
+    get style() { return current; },
     set onBar(fn) { onBar = fn; },
-    BPM,
+    STYLES: Object.keys(STYLES),
   };
 })();

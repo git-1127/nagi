@@ -124,11 +124,15 @@ const DEFAULTS = {
   mode: 'clock',      // 'clock'：① 時計モード（初めて開いたとき） ／ 'timer'：② タイマーモード（F11、F13）
   bgm: 'off',         // BGM：'off'（初めて開いたとき） ／ 'on'（F16、要件定義書 v1.15）
   bgmVol: 'm',        // BGM の音量：'s' 小 ／ 'm' 中 ／ 'l' 大
+  bgmGenre: 'house',  // BGM の曲調：'house' ディープハウス ／ 'lofi' ローファイ ／ 'chill' チルウェイヴ（要件定義書 v1.16）
+  bgmMood: 'bright',  // BGM の雰囲気：'bright' 明るい ／ 'calm' 落ち着いた ／ 'quiet' 静か
 };
 // BGM の選べる値と、音量の大きさ
 const BGM_CHOICES = {
   bgm: ['off', 'on'],
   bgmVol: ['s', 'm', 'l'],
+  bgmGenre: ['house', 'lofi', 'chill'],
+  bgmMood: ['bright', 'calm', 'quiet'],
 };
 const BGM_LEVEL = { s: 0.3, m: 0.5, l: 0.75 };
 // 選べる分数（F2、要件定義書 v1.10）
@@ -312,7 +316,9 @@ panel.querySelectorAll('.seg button').forEach((b) => {
 });
 // 標準に戻す：時間を標準の値にする（モードと BGM はそのまま）
 document.getElementById('btn-reset').addEventListener('click', () => changeSetting(() => {
-  Object.assign(settings, DEFAULTS, { mode: settings.mode, bgm: settings.bgm, bgmVol: settings.bgmVol });
+  Object.assign(settings, DEFAULTS, {
+    mode: settings.mode, bgm: settings.bgm, bgmVol: settings.bgmVol, bgmGenre: settings.bgmGenre, bgmMood: settings.bgmMood,
+  });
 }));
 document.getElementById('btn-settings').addEventListener('click', () => {
   hideControls();
@@ -469,12 +475,13 @@ async function keepAwake(byTap = false) {
 document.addEventListener('visibilitychange', () => keepAwake(false));
 document.addEventListener('click', () => keepAwake(true));
 
-/* ---------- BGM（F16、要件定義書 v1.15） ----------
-   オンの間は、モードやタイマーの状態に関係なく、ずっと流す。
+/* ---------- BGM（F16、要件定義書 v1.16） ----------
+   オンの間は、モードやタイマーの状態に関係なく、ずっと流す。曲調と雰囲気を変えたら、曲を入れ替える。
    iPhone・iPad では、画面をタップしたときでないと音を鳴らせないので、タップのたびに確かめる */
 function applyBgm() {
   if (typeof NagiBGM === 'undefined') return;
   NagiBGM.setVolume(BGM_LEVEL[settings.bgmVol]);
+  NagiBGM.setStyle(`${settings.bgmGenre}_${settings.bgmMood}`).catch(() => {});
   if (settings.bgm === 'on') {
     if (!NagiBGM.playing) NagiBGM.start().catch(() => { /* 鳴らせないときは、次のタップで試す */ });
     else NagiBGM.wake();
