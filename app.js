@@ -74,31 +74,119 @@ function drawClock() {
   document.getElementById('clock-s').textContent = `:${pad(d.getSeconds())}`;
 }
 
-/* ---------- タイマーの表示 ----------
-   段階1では表示だけ。動きは段階2で作る。 */
-const state = {
-  phase: 'focus',     // 'focus' か 'break'
-  totalMin: 25,       // 今の1回の分数（＝バーの本数）
-  remainSec: 25 * 60, // 残りの秒数
+/* ---------- タイマー ----------
+   集中 → 休憩 を「回数」くり返し、最後の集中のあとは長い休憩。そのあとまた1回目から。
+   残り時間は「終わる時刻」から毎回計算するので、開きっぱなしでもずれない（N5）。 */
+
+// 設定（段階3で、設定画面から変えて端末に保存できるようにする）
+const settings = {
+  focusMin: 25,       // 集中
+  breakMin: 5,        // 休憩
+  longBreakMin: 15,   // 長い休憩
+  rounds: 4,          // 長い休憩までの集中の回数
+  autoNext: true,     // true：自動で次へ進む ／ false：時間が来たら止まって、開始を待つ
 };
 
-function drawTimer() {
-  const bar = document.getElementById('bar');
-  if (bar.children.length !== state.totalMin) {
-    bar.innerHTML = '<div class="tick"></div>'.repeat(state.totalMin);
-  }
-  // 終わった分だけ、左から薄くする（1分たつごとに1本）
-  const doneMin = state.totalMin - Math.ceil(state.remainSec / 60);
-  [...bar.children].forEach((t, i) => t.classList.toggle('done', i >= state.totalMin - doneMin));
+const state = {
+  round: 1,           // 何回目の集中か（1〜rounds）
+  phase: 'focus',     // 'focus'：集中、'break'：休憩、'long'：長い休憩
+  running: false,
+  endAt: 0,           // 動いているとき：終わる時刻（ミリ秒）
+  remainMs: 0,        // 止まっているとき：残りのミリ秒
+};
 
-  document.getElementById('remain-m').textContent = pad(Math.floor(state.remainSec / 60));
-  document.getElementById('remain-s').textContent = `:${pad(state.remainSec % 60)}`;
+function phaseMin(phase = state.phase) {
+  if (phase === 'focus') return settings.focusMin;
+  if (phase === 'break') return settings.breakMin;
+  return settings.longBreakMin;
+}
+
+function remainMs(now = Date.now()) {
+  return state.running ? Math.max(0, state.endAt - now) : state.remainMs;
+}
+
+/* 次の1回へ進める（集中 → 休憩、休憩 → 次の集中）。時間は満タンにする。 */
+function goNextPhase() {
+  if (state.phase === 'focus') {
+    state.phase = state.round >= settings.rounds ? 'long' : 'break';
+  } else {
+    state.round = state.phase === 'long' ? 1 : state.round + 1;
+    state.phase = 'focus';
+  }
+  state.remainMs = phaseMin() * 60000;
+}
+
+function start() {
+  if (state.running) return;
+  state.running = true;
+  state.endAt = Date.now() + state.remainMs;
+}
+
+function pause() {
+  if (!state.running) return;
+  state.remainMs = remainMs();
+  state.running = false;
+}
+
+/* 時間が来たかを調べて、次へ進める。
+   画面が隠れていて何回分も過ぎていたときも、終わる時刻を順につないで追いつく。 */
+function update(now = Date.now()) {
+  while (state.running && now >= state.endAt) {
+    const endedAt = state.endAt;
+    goNextPhase();
+    if (settings.autoNext) {
+      state.endAt = endedAt + state.remainMs; // 前の1回が終わった時刻から数える
+    } else {
+      state.running = false;                  // 止まって、開始を待つ
+    }
+  }
+}
+
+/* 開始／一時停止（同じボタンで切り替える） */
+function onToggle() {
+  update();
+  if (state.running) pause(); else start();
+  draw();
+}
+
+/* 次へ：今の1回を飛ばす。動いていれば、次の1回もそのまま動かす。 */
+function onNext() {
+  update();
+  const wasRunning = state.running;
+  state.running = false;
+  goNextPhase();
+  if (wasRunning) start();
+  draw();
+}
+
+/* ---------- タイマーの表示 ---------- */
+function drawTimer() {
+  const total = phaseMin();
+  const sec = Math.ceil(remainMs() / 1000);
+  const leftMin = Math.ceil(sec / 60); // 残っている分（濃い白の本数）
+
+  // バー：1本＝1分。終わった分は右から薄くする
+  const bar = document.getElementById('bar');
+  if (bar.children.length !== total) {
+    bar.innerHTML = '<div class="tick"></div>'.repeat(total);
+  }
+  [...bar.children].forEach((t, i) => t.classList.toggle('done', i >= leftMin));
+
+  document.getElementById('remain-m').textContent = pad(Math.floor(sec / 60));
+  document.getElementById('remain-s').textContent = `:${pad(sec % 60)}`;
   document.getElementById('phase').textContent = state.phase === 'focus' ? 'FOCUS' : 'BREAK';
+  document.getElementById('btn-toggle').textContent = state.running ? '❚❚ 一時停止' : '▶︎ 開始';
+}
+
+function draw() {
+  drawClock();
+  drawTimer();
 }
 
 /* ---------- 起動 ---------- */
 function tick() {
-  drawClock();
+  update();
+  draw();
   // 次の秒の変わり目に合わせて呼ぶ
   setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
 }
@@ -109,6 +197,14 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(() => drawBackground(DAY), 150);
 });
 
+// 画面に戻ってきたら、すぐに表示を追いつかせる
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { update(); draw(); }
+});
+
+document.getElementById('btn-toggle').addEventListener('click', onToggle);
+document.getElementById('btn-next').addEventListener('click', onNext);
+
+state.remainMs = phaseMin() * 60000;
 drawBackground(DAY);
-drawTimer();
 tick();
