@@ -21,8 +21,11 @@ function glow(id, p, r, shape, opacity, sx, sy) {
 
 /* 画面の大きさに合わせて、背景の SVG を作る。動きはなし。 */
 function drawBackground(p) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
+  // 背景を置く場所の、実際の大きさで描く。iPad でホーム画面から開くと、window.innerHeight は
+  // 実際に描ける高さより大きく伝えられ、それで描くと縮んで左右と上に余白が出るため
+  const box = document.getElementById('bg');
+  const W = box.clientWidth || window.innerWidth;
+  const H = box.clientHeight || window.innerHeight;
   const hy = Math.round(H * HORIZON);
   const seaH = H - hy;
   const sx = W / 1600;
@@ -44,7 +47,7 @@ function drawBackground(p) {
   document.body.style.backgroundColor = p.sea[3];
 
   document.getElementById('bg').innerHTML = `
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${stops(sky)}</linearGradient>
     <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">${stops(sea)}</linearGradient>
@@ -378,11 +381,14 @@ function tick() {
   setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
 }
 
+// 背景を置く場所の大きさが変わったら描き直す（画面の回転や、iPad で描ける範囲が後から決まるときも）
 let resizeTimer;
-window.addEventListener('resize', () => {
+function redrawSoon() {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => drawSky(true), 150);
-});
+}
+window.addEventListener('resize', redrawSoon);
+if ('ResizeObserver' in window) new ResizeObserver(redrawSoon).observe(document.getElementById('bg'));
 
 // 画面に戻ってきたら、すぐに表示を追いつかせる
 document.addEventListener('visibilitychange', () => {
