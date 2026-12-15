@@ -33,6 +33,7 @@ const NagiBGM = (() => {
     // ジャズ（ドミナント）
     A7:     { root: 33, notes: [55, 59, 61, 64] },
     E7:     { root: 28, notes: [56, 59, 62, 66] },
+    C9:     { root: 24, notes: [52, 58, 62, 67] },
   };
 
   /* ---------- 曲調 ----------
@@ -88,22 +89,24 @@ const NagiBGM = (() => {
       },
       arpEvery: 4, arpProb: 0.6, arpGain: 0.8,
     },
-    // さらに落ち着いた：テンポ 84、リズム（キック・ハイハット・手拍子）はなし。
-    // こもった和音とエレクトリックピアノ、ゆっくりのアルペジオ、波の音を大きめに。アンビエント（環境音楽）に近い
+    // ディープハウス（静か）：テンポ 92。明るいと同じ A マイナーの和音。波の音と、やまびこのかかったアルペジオが主役。
+    // 4つ打ちは、遠くで鳴るくらいにごく小さく。ベースと手拍子はなし
     house_quiet: {
-      bpm: 84,
+      bpm: 92,
       progs: [
-        ['Dm9', 'Bbmaj9', 'Fmaj7', 'Am7'],
-        ['Dm7', 'Gm9', 'Bbmaj9', 'Am7'],
-        ['Bbmaj9', 'Fmaj7', 'Gm9', 'Dm9'],
+        ['Am9', 'Fmaj9', 'Dm9', 'Em7'],
+        ['Dm9', 'Em7', 'Fmaj9', 'Am9'],
+        ['Fmaj9', 'Em7', 'Dm9', 'Am9'],
       ],
       bass: [[]],
       stabs: [[]],
-      padCut: 0.8, padRev: 0.9, atmos: 0.11, master: 1.28, warm: 5000,
+      padCut: 0.9, padRev: 0.9, atmos: 0.11, master: 1.28, warm: 5000,
+      // ごく小さく、こもった4つ打ちを遠くで鳴らす。主役は波の音と、やまびこのかかったアルペジオ
       part(b) {
-        return { kick: 0, bass: 0, hatO: 0, hatC: 0, shaker: 0, clap: 0, stabs: 0, arp: (b % 32) >= 8 ? 1 : 0, keys2: 0.5 };
+        const k = b >= 4 && !(b >= 20 && b < 24) ? 0.28 : 0;
+        return { kick: k, bass: 0, hatO: 0, hatC: 0, shaker: 0, clap: 0, stabs: 0, arp: b >= 8 ? 1 : 0, keys2: 0.4 };
       },
-      arpEvery: 4, arpProb: 0.45, arpGain: 0.7,
+      arpEvery: 2, arpProb: 0.5, arpGain: 0.75,
     },
     // ローファイ・ヒップホップ（明るい）：テンポ 84。跳ねるリズム（ブーンバップ）、ジャズっぽい和音のエレクトリックピアノ、
     // まるいベース、レコードの「プチプチ」というノイズ。高い音をおさえて、こもった音にする
@@ -138,19 +141,21 @@ const NagiBGM = (() => {
       arpEvery: 4, arpProb: 0.25, arpGain: 0.75,
       drums: 0.7, ghost: 0, bassLv: 0.8, keysLv: 0.8,
     },
-    // ローファイ・ヒップホップ（静か）：テンポ 66。リズムとベースはなし。こもったエレクトリックピアノと和音、レコードのプチプチ
+    // ローファイ・ヒップホップ（静か）：テンポ 70。ジャズっぽい和音のエレクトリックピアノと、レコードのプチプチ。
+    // 跳ねるリズムを、ごく小さく、こもらせて残す。ベースはなし
     lofi_quiet: {
       genre: 'lofi',
-      bpm: 66,
+      bpm: 70,
       progs: [
-        ['Dm9', 'Bbmaj9', 'Fmaj7', 'Am7'],
-        ['Gm9', 'Bbmaj9', 'Dm7', 'Am7'],
+        ['Dm9', 'G13', 'Cmaj9', 'Am9'],
+        ['Fmaj9', 'Em7', 'Dm9', 'G13'],
       ],
       bass: [[]], stabs: [[]],
+      kick: { f0: 110, f1: 52, dec: 0.5, click: 0.02, punch: 0.3 },
       bassSteps: 4,
-      padCut: 0.75, padRev: 0.8, atmos: 0, master: 1.31, warm: 3200, crackle: 0.45,
+      padCut: 0.75, padRev: 0.8, atmos: 0, master: 1.49, warm: 2600, crackle: 0.5,
       arpEvery: 4, arpProb: 0.2, arpGain: 0.7,
-      drums: 0, ghost: 0, bassLv: 0, keysLv: 0.6,
+      drums: 0.35, ghost: 0, bassLv: 0, keysLv: 0.7, // ごく小さく、こもった跳ねるリズム。ベースはなし
     },
     // チルウェイヴ（明るい）：テンポ 100。80年代風のやわらかいシンセ。明るい和音を広げ、
     // 8分で刻むベースと、やまびこの付いた細かいシンセのフレーズ。スネアは響きを長く
@@ -183,18 +188,18 @@ const NagiBGM = (() => {
       arpEvery: 2, arpProb: 0.7, arpGain: 0.5, arpWave: 'square',
       drums: 0.7, halfKick: 1, bassLv: 0.8, bassEvery: 4,
     },
-    // チルウェイヴ（静か）：テンポ 80。リズムとベースはなし。広がる和音と、ゆっくりのシンセのフレーズ
+    // チルウェイヴ（静か）：テンポ 84。長調の明るい和音と、きらきらしたシンセ。8分で刻むベースをうすく残す。ドラムはなし
     chill_quiet: {
       genre: 'chill',
-      bpm: 80,
+      bpm: 84,
       progs: [
-        ['Dm9', 'Bbmaj9', 'Fmaj7', 'Am7'],
-        ['Gm9', 'Bbmaj9', 'Dm7', 'Am7'],
+        ['Cmaj9', 'G6', 'Am9', 'Fmaj9'],
+        ['Fmaj9', 'G6', 'Cmaj9', 'Cmaj9'],
       ],
       bass: [[]], stabs: [[]],
-      padCut: 1.1, padRev: 0.9, atmos: 0, master: 1.32, warm: 4500,
-      arpEvery: 4, arpProb: 0.5, arpGain: 0.5, arpWave: 'square',
-      drums: 0, bassLv: 0, bassEvery: 4,
+      padCut: 1.6, padRev: 0.9, atmos: 0, master: 0.91, warm: 5500,
+      arpEvery: 2, arpProb: 0.6, arpGain: 0.45, arpWave: 'square', // 長調の明るい和音と、きらきらしたシンセ
+      drums: 0, bassLv: 0.5, bassEvery: 2, // うすく8分で刻むベースだけ残す
     },
     // ジャズ（明るい）：テンポ 120。ピアノトリオ風。歩くベース（ウォーキングベース）、ライドシンバルのスウィング、
     // エレクトリックピアノの和音（はずむように短く）、ビブラフォン風の旋律。1小節ごとに和音が変わる
@@ -227,18 +232,18 @@ const NagiBGM = (() => {
       drums: 0.6, bassLv: 0.85, bassFeel: 2, compLv: 0.85,
       compPats: [[0], [0, 6], [6], [0, 10], [2, 10]],
     },
-    // ジャズ（静か）：テンポ 70。ドラムとベースはなし。エレクトリックピアノの和音を長めに鳴らし、ビブラフォン風の音がときどき
+    // ジャズ（静か）：テンポ 70。F の調の ii–V–I。ビブラフォンの旋律が主役で、ベースは1小節に1つ、やわらかく。ドラムはなし
     jazz_quiet: {
       genre: 'jazz',
       bpm: 70,
       progs: [
-        ['Dm9', 'Bbmaj9', 'Gm9', 'A7', 'Dm9', 'Fmaj7', 'Gm9', 'A7'],
-        ['Fmaj7', 'Em7', 'Dm9', 'Dm9', 'Bbmaj9', 'Am7', 'Gm9', 'A7'],
+        ['Gm9', 'C9', 'Fmaj7', 'Fmaj7', 'Gm9', 'C9', 'Fmaj7', 'Dm7'],
+        ['Bbmaj9', 'C9', 'Am7', 'Dm7', 'Gm9', 'C9', 'Fmaj7', 'Fmaj7'],
       ],
       bass: [[]], stabs: [[]],
-      padCut: 0.7, padRev: 0.8, atmos: 0, master: 1.74, warm: 4500, jazzPad: 0.5,
-      arpEvery: 4, arpProb: 0.35, arpGain: 0.7, arpWave: 'vibes',
-      drums: 0, bassLv: 0, compLv: 0.8,
+      padCut: 0.7, padRev: 0.8, atmos: 0, master: 1.4, warm: 4500, jazzPad: 0.4,
+      arpEvery: 2, arpProb: 0.5, arpGain: 0.85, arpWave: 'vibes', // F の調。ビブラフォンの旋律が主役
+      drums: 0, bassLv: 0.6, bassFeel: 1, compLv: 0.6, // ベースは1小節に1つ、やわらかく
       compPats: [[0], [0], [0, 8], [0, 10]],
     },
   };
@@ -940,7 +945,7 @@ const NagiBGM = (() => {
         if (step === 4 || step === 12) play(pick(S.hatC), t, { gain: 0.03 * dv, rev: 0.05 });
       }
       // ウォーキングベース：1拍ずつ。1拍目は和音の根の音、4拍目は次の和音へ半音で近づく
-      if (style.bassLv && b >= 2 && step % (style.bassFeel === 2 ? 8 : 4) === 0) {
+      if (style.bassLv && b >= 2 && step % (style.bassFeel === 1 ? 16 : style.bassFeel === 2 ? 8 : 4) === 0) {
         const r = ch.root + 12;
         const tones = [...new Set(ch.notes.map((n) => (n - ch.root) % 12))].filter((x) => x === 3 || x === 4 || x === 7 || x === 9 || x === 10);
         let m;
