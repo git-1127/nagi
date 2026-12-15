@@ -33,8 +33,8 @@
     --vh: calc(var(--app-h) / 100 * 1.25);
     --vw: calc((var(--app-h) + var(--hidden-b)) * 1133 / 744 / 100 * 1.25);
   }
-  /* タイマーモードの画面の下の日付・曜日・時刻の行も 1.25 倍にする（要件定義書 v1.13） */
-  #face #small-clock { font-size: max(calc(3.667 * var(--vh) * 1.25), 14px); }
+  /* タイマーモードの画面の下の日付・曜日・時刻の行は 1.375 倍にする（要件定義書 v1.14） */
+  #face #small-clock { font-size: max(calc(3.667 * var(--vh) * 1.375), 14px); }
 }
 
 html, body {
