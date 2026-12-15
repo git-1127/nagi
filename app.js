@@ -71,7 +71,7 @@ function drawClock() {
   document.getElementById('date').textContent =
     `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${WEEK[d.getDay()]}`;
   document.getElementById('clock-hm').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  document.getElementById('clock-s').textContent = `:${pad(d.getSeconds())}`;
+  document.getElementById('clock-s').textContent = pad(d.getSeconds());
 }
 
 /* ---------- タイマー ----------
@@ -173,7 +173,7 @@ function drawTimer() {
   [...bar.children].forEach((t, i) => t.classList.toggle('done', i >= leftMin));
 
   document.getElementById('remain-m').textContent = pad(Math.floor(sec / 60));
-  document.getElementById('remain-s').textContent = `:${pad(sec % 60)}`;
+  document.getElementById('remain-s').textContent = pad(sec % 60);
   document.getElementById('phase').textContent = state.phase === 'focus' ? 'FOCUS' : 'BREAK';
   document.getElementById('btn-toggle').textContent = state.running ? '❚❚ 一時停止' : '▶︎ 開始';
 }

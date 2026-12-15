@@ -69,6 +69,8 @@ body {
   font-size: 14.222vh;     /* 128 */
 }
 #remain .small { font-size: 6.667vh; margin-left: 0.444vh; } /* 60、dx 4 */
+/* 秒のコロンと数字の間を少し空ける（1127 の確認で、狭いとの指摘） */
+.small .colon { margin-right: 0.12em; }
 
 #phase {
   left: 68.438vw;          /* 1095 */
@@ -89,16 +91,17 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  filter: drop-shadow(0 0.22vh 0.45vh rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(0 0.22vh 0.45vh rgba(0, 0, 0, 0.3));
 }
 #bar .tick {
   width: 0.875vw;          /* 14 */
   height: 10.667vh;        /* 96 */
   border-radius: 0.222vh;
   background: #fff;
-  opacity: 0.95;
+  opacity: 1;
 }
-#bar .tick.done { opacity: 0.25; }
+/* 残りと終わった分の差をはっきりさせる（1127 の確認で、コントラストが低いとの指摘。v18 は 0.95 と 0.25） */
+#bar .tick.done { opacity: 0.15; }
 
 /* 操作ボタン：半透明の小さな帯 */
 #controls {
