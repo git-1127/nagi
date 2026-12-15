@@ -289,6 +289,8 @@ body.in-settings #face { visibility: hidden; }
 }
 #settings .label { flex: 1; white-space: nowrap; }
 #settings .row[hidden] { display: none; }
+/* 全画面の間、マウスを動かしていないときは、カーソルを隠す（要件定義書 v1.20） */
+html.no-cursor, html.no-cursor * { cursor: none !important; }
 #settings button {
   font: inherit;
   white-space: nowrap;

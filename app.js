@@ -307,9 +307,24 @@ function setFullscreen(on) {
     drawSettings();
   }
 }
-// Esc キーなどで戻したときも、設定の表示を合わせる
-document.addEventListener('fullscreenchange', () => drawSettings());
-document.addEventListener('webkitfullscreenchange', () => drawSettings());
+/* 全画面の間は、マウスのカーソルを隠す。動かすと出して、3秒動かさないとまた隠す（要件定義書 v1.20） */
+const CURSOR_MS = 3000;
+let cursorTimer;
+function hideCursorSoon() {
+  clearTimeout(cursorTimer);
+  document.documentElement.classList.remove('no-cursor');
+  if (isFullscreen()) cursorTimer = setTimeout(() => document.documentElement.classList.add('no-cursor'), CURSOR_MS);
+}
+document.addEventListener('mousemove', () => { if (isFullscreen()) hideCursorSoon(); });
+
+// 全画面が変わったとき（Esc キーで戻したときも）、設定の表示とカーソルを合わせる
+function onFullscreenChange() {
+  drawSettings();
+  clearTimeout(cursorTimer);
+  document.documentElement.classList.toggle('no-cursor', isFullscreen());
+}
+document.addEventListener('fullscreenchange', onFullscreenChange);
+document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
 /* 設定を変えたときのタイマーへの反映。
    今の1回がまだ始まっていない（止まっていて、時間が満タン）なら、新しい分数にする。
