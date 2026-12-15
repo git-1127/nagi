@@ -84,7 +84,7 @@ const settings = {
   breakMin: 5,        // 休憩
   longBreakMin: 15,   // 長い休憩
   rounds: 4,          // 長い休憩までの集中の回数
-  autoNext: true,     // true：自動で次へ進む ／ false：時間が来たら止まって、開始を待つ
+  autoNext: false,    // false：時間が来たら止まって、開始を待つ（標準、要件定義書 v1.1） ／ true：自動で次へ進む
 };
 
 const state = {
