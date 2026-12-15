@@ -278,9 +278,38 @@ const panel = document.getElementById('settings');
 
 function drawSettings() {
   panel.querySelectorAll('.seg button').forEach((b) => {
-    b.setAttribute('aria-checked', String(b.dataset.value === String(settings[b.dataset.key])));
+    const v = b.dataset.key === 'fullscreen' ? (isFullscreen() ? 'on' : 'off') : String(settings[b.dataset.key]);
+    b.setAttribute('aria-checked', String(b.dataset.value === v));
   });
 }
+
+/* ---------- 全画面（F17、要件定義書 v1.19） ----------
+   ブラウザのタブやアドレスバーを隠して、画面いっぱいに出す。保存はしない（開き直すと、ブラウザの決まりで元に戻る）。
+   Mac の Chrome など、全画面が使えるブラウザのときだけ、設定に行を出す。
+   ホーム画面から開いたとき（iPhone・iPad）は、すでにブラウザの枠がないので出さない */
+const standalone = window.matchMedia('(display-mode: standalone)').matches
+  || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const canFullscreen = !standalone && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+document.getElementById('row-fullscreen').hidden = !canFullscreen;
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function setFullscreen(on) {
+  if (on === isFullscreen()) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  try {
+    const p = on ? req.call(el) : exit.call(document);
+    if (p && p.catch) p.catch(() => drawSettings()); // 断られたら、表示を今の状態に戻す
+  } catch (e) {
+    drawSettings();
+  }
+}
+// Esc キーなどで戻したときも、設定の表示を合わせる
+document.addEventListener('fullscreenchange', () => drawSettings());
+document.addEventListener('webkitfullscreenchange', () => drawSettings());
 
 /* 設定を変えたときのタイマーへの反映。
    今の1回がまだ始まっていない（止まっていて、時間が満タン）なら、新しい分数にする。
@@ -306,6 +335,7 @@ panel.querySelectorAll('.seg button').forEach((b) => {
   b.addEventListener('click', () => {
     const k = b.dataset.key;
     if (k === 'mode') { setMode(b.dataset.value); return; }
+    if (k === 'fullscreen') { setFullscreen(b.dataset.value === 'on'); return; }
     if (k in BGM_CHOICES) {
       changeSetting(() => { settings[k] = b.dataset.value; });
       applyBgm(); // ボタンを押したときなので、すぐ流し始められる

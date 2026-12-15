@@ -120,6 +120,14 @@
           <button type="button" role="radio" data-key="bgmVol" data-value="l">大</button>
         </div>
       </div>
+      <!-- 全画面（要件定義書 v1.19、F17）。全画面が使えるブラウザのときだけ出す -->
+      <div class="row" id="row-fullscreen" hidden>
+        <span class="label">全画面</span>
+        <div class="seg" role="radiogroup" aria-label="全画面">
+          <button type="button" role="radio" data-key="fullscreen" data-value="off">オフ</button>
+          <button type="button" role="radio" data-key="fullscreen" data-value="on">オン</button>
+        </div>
+      </div>
       <div class="foot">
         <button type="button" id="btn-reset">標準に戻す</button>
         <button type="button" id="btn-close">閉じる</button>

@@ -288,6 +288,7 @@ body.in-settings #face { visibility: hidden; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 #settings .label { flex: 1; white-space: nowrap; }
+#settings .row[hidden] { display: none; }
 #settings button {
   font: inherit;
   white-space: nowrap;
