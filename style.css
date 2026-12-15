@@ -1,7 +1,7 @@
 /*
   位置と大きさは、画面イメージ v21（横 1600 × 縦 900）を基準にする。色の値は v18。
   横の位置：1600 分の x → x / 16 vw
-  縦の位置・文字の大きさ：900 分の y → y / 9 vh（画面の高さの 1% を var(--vh) と書く）
+  縦の位置・文字の大きさ：900 分の y → y / 9 vh
 */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -9,9 +9,6 @@
 :root {
   /* 薄い白の不透明度。バーの終わった分の線・タイマーモードの日付と時刻・設定のアイコンで共通（要件定義書 v1.7） */
   --faint: 0.15;
-  /* 画面の高さ。ふだんは 100vh。iPad でホーム画面から開いたときは、app.js が本当の画面の高さを入れる */
-  --app-h: 100vh;
-  --vh: calc(var(--app-h) / 100);
 }
 
 html, body {
@@ -32,28 +29,20 @@ body {
   font-variant-numeric: tabular-nums; /* 数字の幅をそろえて、秒が変わっても揺れないようにする */
 }
 
-#bg {
+#bg, #bg svg {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: var(--app-h);
-}
-#bg svg {
-  display: block;
+  inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 #face {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: var(--app-h);
+  inset: 0;
   /* 設定のアイコン：右と下の余白を同じにする（画面の高さの約4.5%、40）。大きさは 60 */
-  --edge: max(calc(4.444 * var(--vh)), 12px);
-  --icon: max(calc(6.667 * var(--vh)), 34px);
+  --edge: max(4.444vh, 12px);
+  --icon: max(6.667vh, 34px);
 }
 
 /* モードごとに、出すものを切り替える */
@@ -65,7 +54,7 @@ body {
   position: absolute;
   white-space: nowrap;
   line-height: 1;
-  text-shadow: 0 calc(0.22 * var(--vh)) calc(0.9 * var(--vh)) rgba(0, 0, 0, 0.2);
+  text-shadow: 0 0.22vh 0.9vh rgba(0, 0, 0, 0.2);
   /* top は文字の下の線（ベースライン）の位置。文字をその上に載せる */
   transform: translateY(-0.86em);
 }
@@ -80,34 +69,34 @@ body {
 /* ---------- ① 時計モード ---------- */
 /* 時刻は v21 の80%の大きさ（要件定義書 v1.5） */
 #big-clock {
-  top: calc(55.556 * var(--vh));           /* ベースライン 500 */
-  font-size: calc(19.556 * var(--vh));     /* 220 × 0.8 = 176 */
+  top: 55.556vh;           /* ベースライン 500 */
+  font-size: 19.556vh;     /* 220 × 0.8 = 176 */
 }
-#big-clock .small { font-size: calc(7.111 * var(--vh)); margin-left: calc(0.711 * var(--vh)); } /* 64、dx 6.4 */
+#big-clock .small { font-size: 7.111vh; margin-left: 0.711vh; } /* 64、dx 6.4 */
 
 #date {
-  top: calc(76.667 * var(--vh));           /* 690 */
-  font-size: calc(5.556 * var(--vh));      /* 50 */
-  letter-spacing: calc(0.111 * var(--vh)); /* 1 */
+  top: 76.667vh;           /* 690 */
+  font-size: 5.556vh;      /* 50 */
+  letter-spacing: 0.111vh; /* 1 */
 }
 /* 曜日は日付の数字より小さく（要件定義書 v1.5） */
 .wd { font-size: 0.72em; margin-left: 0.4em; }
 
 /* ---------- ② タイマーモード ---------- */
 #phase {
-  top: calc(35.556 * var(--vh));           /* 320 */
-  font-size: calc(4 * var(--vh));          /* 36 */
-  letter-spacing: calc(0.667 * var(--vh)); /* 6 */
+  top: 35.556vh;           /* 320 */
+  font-size: 4vh;          /* 36 */
+  letter-spacing: 0.667vh; /* 6 */
   /* 字間の分だけ右にずれるので戻す */
-  margin-left: calc(0.333 * var(--vh));
+  margin-left: 0.333vh;
 }
 
 /* バーと残り時間を横に並べ、2つ合わせて左右の中央に置く */
 #timer-row {
   position: absolute;
   left: 50%;
-  top: calc(39.333 * var(--vh));           /* バーの囲みの上 354 */
-  height: calc(15.556 * var(--vh));        /* バーの高さにそろえる（残り時間の文字は上にはみ出してよい） */
+  top: 39.333vh;           /* バーの囲みの上 354 */
+  height: 15.556vh;        /* バーの高さにそろえる（残り時間の文字は上にはみ出してよい） */
   transform: translateX(-50%);
   display: flex;
   align-items: flex-end;
@@ -117,23 +106,23 @@ body {
 #bar {
   flex: none;
   width: 39.5vw;           /* 632（線の外側） */
-  height: calc(15.556 * var(--vh));        /* 140 */
-  border: calc(0.444 * var(--vh)) solid #fff; /* 4 */
-  border-radius: calc(0.333 * var(--vh));
+  height: 15.556vh;        /* 140 */
+  border: 0.444vh solid #fff; /* 4 */
+  border-radius: 0.333vh;
   /* 左右の余白は、上下と同じ 6（v21 は 19。1127 の確認で決めた値）。画面の高さに合わせて vh で決める */
-  padding: 0 calc(0.667 * var(--vh));
+  padding: 0 0.667vh;
   display: flex;
   align-items: center;
   /* 線と線の間は 6（v21 は約13。1127 の確認で、もっと詰めるとの指摘）。
      囲みの大きさは変えず、線の太さを広げて埋める（案A。1600×900 で太さ約19、v21 は 12） */
-  gap: calc(0.667 * var(--vh));
-  filter: drop-shadow(0 calc(0.22 * var(--vh)) calc(0.45 * var(--vh)) rgba(0, 0, 0, 0.3));
+  gap: 0.667vh;
+  filter: drop-shadow(0 0.22vh 0.45vh rgba(0, 0, 0, 0.3));
 }
 #bar .tick {
   flex: 1 1 0;             /* 25本で、囲みの内側を等しく分ける */
   /* 囲みの内側 132 のうち 120。上下の余白は 6 ずつ（v21 は 14。1127 の確認で、もっと狭くとの指摘） */
-  height: calc(13.333 * var(--vh));        /* 120 */
-  border-radius: calc(0.222 * var(--vh));
+  height: 13.333vh;        /* 120 */
+  border-radius: 0.222vh;
   background: #fff;
   opacity: 1;
 }
@@ -144,19 +133,19 @@ body {
   position: static;
   transform: none;
   margin-left: 5.875vw;    /* バーの右の端から 94 */
-  font-size: calc(18.889 * var(--vh));     /* 170 */
+  font-size: 18.889vh;     /* 170 */
   /* ベースラインを、バーの囲みの下から 4 上にそろえる */
-  margin-bottom: calc(calc(0.444 * var(--vh)) - 0.145em);
+  margin-bottom: calc(0.444vh - 0.145em);
 }
-#remain .small { font-size: calc(8.889 * var(--vh)); margin-left: calc(0.667 * var(--vh)); } /* 80、dx 6 */
+#remain .small { font-size: 8.889vh; margin-left: 0.667vh; } /* 80、dx 6 */
 
 /* 画面の下の中央：日付・曜日・時刻を同じ大きさ・バーの終わった分と同じ薄さで（要件定義書 v1.6、v1.7）。
    設定のアイコンと上下の中心をそろえる */
 #small-clock {
   left: 50%;
-  top: calc(var(--app-h) - var(--edge) - var(--icon) / 2);
+  top: calc(100vh - var(--edge) - var(--icon) / 2);
   transform: translate(-50%, -50%);
-  font-size: max(calc(3.333 * var(--vh)), 13px); /* 30 */
+  font-size: max(3.333vh, 13px); /* 30 */
   letter-spacing: 0.02em;
   opacity: var(--faint);
 }
@@ -166,10 +155,10 @@ body {
 #controls {
   position: absolute;
   left: 50%;
-  top: calc(74.667 * var(--vh));           /* 帯の中心 672（v21 で時刻があった高さ） */
+  top: 74.667vh;           /* 帯の中心 672（v21 で時刻があった高さ） */
   transform: translate(-50%, -50%);
   width: max(30vw, 260px);    /* 480 */
-  height: max(calc(6.667 * var(--vh)), 34px); /* 60 */
+  height: max(6.667vh, 34px); /* 60 */
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.25);
   display: flex;
@@ -182,7 +171,7 @@ body {
 #controls.show { opacity: 1; pointer-events: auto; }
 #controls button {
   font: inherit;
-  font-size: max(calc(2.889 * var(--vh)), 14px); /* 26 */
+  font-size: max(2.889vh, 14px); /* 26 */
   color: #fff;
   background: none;
   border: none;
@@ -210,10 +199,7 @@ body {
    空と海の上に、暗い半透明の板を置く。小さな画面でも押しやすい大きさにする */
 #settings {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: var(--app-h);
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -223,12 +209,12 @@ body {
 body.in-settings #face { visibility: hidden; }
 #settings .panel {
   width: min(720px, 86vw);
-  max-height: calc(94 * var(--vh));
+  max-height: 94vh;
   overflow-y: auto;
-  padding: clamp(10px, calc(3 * var(--vh)), 28px) clamp(16px, 3vw, 36px);
+  padding: clamp(10px, 3vh, 28px) clamp(16px, 3vw, 36px);
   border-radius: 20px;
   background: rgba(0, 0, 0, 0.3);
-  font-size: clamp(15px, calc(3 * var(--vh)), 26px);
+  font-size: clamp(15px, 3vh, 26px);
 }
 #settings h1 {
   font-size: 1.2em;
@@ -239,7 +225,7 @@ body.in-settings #face { visibility: hidden; }
   display: flex;
   align-items: center;
   gap: 0.6em;
-  min-height: max(calc(7 * var(--vh)), 40px);
+  min-height: max(7vh, 40px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 #settings .label { flex: 1; }
@@ -249,8 +235,8 @@ body.in-settings #face { visibility: hidden; }
   cursor: pointer;
 }
 #settings .step {
-  width: max(calc(5.2 * var(--vh)), 36px);
-  height: max(calc(5.2 * var(--vh)), 36px);
+  width: max(5.2vh, 36px);
+  height: max(5.2vh, 36px);
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.8);
   background: none;
@@ -277,7 +263,7 @@ body.in-settings #face { visibility: hidden; }
 #settings .foot {
   display: flex;
   justify-content: space-between;
-  margin-top: clamp(8px, calc(2.5 * var(--vh)), 22px);
+  margin-top: clamp(8px, 2.5vh, 22px);
 }
 #settings .foot button {
   border: none;
@@ -302,12 +288,12 @@ body.in-settings #face { visibility: hidden; }
 #wake-note {
   position: fixed;
   left: 50%;
-  top: max(var(--edge, calc(4.444 * var(--vh))), env(safe-area-inset-top));
+  top: max(var(--edge, 4.444vh), env(safe-area-inset-top));
   transform: translateX(-50%);
   padding: 0.6em 1.2em;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.3);
-  font-size: max(calc(2.667 * var(--vh)), 13px);
+  font-size: max(2.667vh, 13px);
   white-space: nowrap;
   transition: opacity 0.6s;
 }
