@@ -15,7 +15,7 @@
     <!-- ① 時計モード -->
     <section id="clock-mode">
       <div id="big-clock" class="txt center"><span id="big-hm">00:00</span><span class="small"><span class="colon">:</span><span id="big-s">00</span></span></div>
-      <div id="date" class="txt center">2026.12.15 火</div>
+      <div id="date" class="txt center"><span class="ymd">2026.12.15</span><span class="wd">火</span></div>
     </section>
 
     <!-- ② タイマーモード -->
@@ -25,7 +25,8 @@
         <div id="bar" aria-hidden="true"></div>
         <div id="remain" class="txt"><span id="remain-m">25</span><span class="small"><span class="colon">:</span><span id="remain-s">00</span></span></div>
       </div>
-      <div id="small-clock" class="txt center">00:00</div>
+      <!-- 現在時刻と、その横に目立たない日付と曜日 -->
+      <div id="small-clock" class="txt center"><span id="small-hm">00:00</span><span class="sub"><span class="ymd">2026.12.15</span><span class="wd">火</span></span></div>
 
       <!-- 操作ボタン：画面をタップしたときだけ数秒出る -->
       <div id="controls">

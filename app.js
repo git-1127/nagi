@@ -72,10 +72,11 @@ function drawClock() {
   // ① 時計モード：時刻を大きく（秒あり）、下に日付と曜日
   document.getElementById('big-hm').textContent = hm;
   document.getElementById('big-s').textContent = pad(d.getSeconds());
-  document.getElementById('date').textContent =
-    `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${WEEK[d.getDay()]}`;
-  // ② タイマーモード：時刻を小さく（時・分だけ）
-  document.getElementById('small-clock').textContent = hm;
+  const ymd = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+  document.querySelectorAll('.ymd').forEach((e) => { e.textContent = ymd; });
+  document.querySelectorAll('.wd').forEach((e) => { e.textContent = WEEK[d.getDay()]; });
+  // ② タイマーモード：時刻を小さく（時・分だけ）。横に日付と曜日（同じ .ymd・.wd に入る）
+  document.getElementById('small-hm').textContent = hm;
 }
 
 /* ---------- タイマー ----------
@@ -315,7 +316,7 @@ function setMode(mode) {
 
 /* ---------- 操作ボタン（F14）：タイマーモードで画面をタップしたときだけ数秒出す ---------- */
 const controls = document.getElementById('controls');
-const SHOW_MS = 4000;
+const SHOW_MS = 1000; // 最後に触ってから1秒で消える（要件定義書 v1.5）
 let hideTimer;
 
 function showControls() {
