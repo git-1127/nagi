@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- 一時的な確認用のページ。iPad でホーム画面から開いたときの画面の大きさを調べる。原因がわかったら削除する -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="確認用">
+  <link rel="manifest" href="check.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <title>Nagi 確認用</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+      font: 15px/1.45 -apple-system, sans-serif; }
+    /* 色の枠：どこまで描けるかを目で見る */
+    #fixed { position: fixed; inset: 0; border: 6px solid #f33; box-sizing: border-box; }       /* 赤：画面に固定・上下左右 0 */
+    #vh    { position: fixed; top: 0; left: 0; width: 40%; height: 100vh; border: 6px solid #3c3; box-sizing: border-box; } /* 緑：高さ 100vh */
+    #lvh   { position: fixed; top: 0; right: 0; width: 25%; height: 100lvh; border: 6px solid #39f; box-sizing: border-box; } /* 青：高さ 100lvh */
+    #safe  { position: fixed; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom);
+      left: env(safe-area-inset-left); right: env(safe-area-inset-right); border: 3px dashed #ff0; box-sizing: border-box; } /* 黄：安全な範囲 */
+    #out { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: rgba(40, 40, 40, 0.92); padding: 14px 20px; border-radius: 10px; white-space: pre; }
+    .probe { position: fixed; top: 0; left: 0; width: 0; visibility: hidden; }
+  </style>
+</head>
+<body>
+  <div id="fixed"></div><div id="vh"></div><div id="lvh"></div><div id="safe"></div>
+  <div class="probe" id="p-vh" style="height:100vh"></div>
+  <div class="probe" id="p-dvh" style="height:100dvh"></div>
+  <div class="probe" id="p-svh" style="height:100svh"></div>
+  <div class="probe" id="p-lvh" style="height:100lvh"></div>
+  <div class="probe" id="p-safe" style="padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
+  <div id="out"></div>
+  <script>
+    function h(id) { return Math.round(document.getElementById(id).getBoundingClientRect().height); }
+    function show() {
+      const f = document.getElementById('fixed').getBoundingClientRect();
+      const s = getComputedStyle(document.getElementById('p-safe'));
+      const vv = window.visualViewport;
+      const mm = (q) => matchMedia(q).matches ? 'はい' : 'いいえ';
+      document.getElementById('out').textContent = [
+        'Nagi 確認用（このまま画面を撮ってください）',
+        '',
+        `innerWidth × innerHeight : ${innerWidth} × ${innerHeight}`,
+        `outerWidth × outerHeight : ${outerWidth} × ${outerHeight}`,
+        `html の clientW × clientH : ${document.documentElement.clientWidth} × ${document.documentElement.clientHeight}`,
+        `赤枠（固定・上下左右 0）  : ${Math.round(f.width)} × ${Math.round(f.height)}（上 ${Math.round(f.top)}）`,
+        `100vh / dvh / svh / lvh  : ${h('p-vh')} / ${h('p-dvh')} / ${h('p-svh')} / ${h('p-lvh')}`,
+        `visualViewport          : ${vv ? `${Math.round(vv.width)} × ${Math.round(vv.height)}（上 ${Math.round(vv.offsetTop)}）` : 'なし'}`,
+        `screen                  : ${screen.width} × ${screen.height}（avail ${screen.availWidth} × ${screen.availHeight}）`,
+        `安全な範囲の余白 上 右 下 左 : ${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft}`,
+        `ホーム画面から開いた      : ${navigator.standalone}（standalone ${mm('(display-mode: standalone)')}、fullscreen ${mm('(display-mode: fullscreen)')}）`,
+        `devicePixelRatio        : ${devicePixelRatio}`,
+        '',
+        '枠：赤＝固定・上下左右0　緑＝100vh　青＝100lvh　黄の点線＝安全な範囲',
+      ].join('\n');
+    }
+    show();
+    addEventListener('resize', show);
+    setInterval(show, 1000);
+  </script>
+</body>
+</html>
