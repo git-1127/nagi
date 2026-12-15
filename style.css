@@ -109,7 +109,8 @@ body {
 }
 #bar .tick {
   width: 0.75vw;           /* 12 */
-  height: 11.556vh;        /* 104 */
+  /* 囲みの内側 132 のうち 120。上下の余白は 6 ずつ（v21 は 14。1127 の確認で、もっと狭くとの指摘） */
+  height: 13.333vh;        /* 120 */
   border-radius: 0.222vh;
   background: #fff;
   opacity: 1;
