@@ -122,7 +122,7 @@ const state = {
   running: false,
   endAt: 0,           // 動いているとき：終わる時刻（ミリ秒）
   remainMs: 0,        // 止まっているとき：残りのミリ秒
-  totalMin: 0,        // 今の1回の分数（＝バーの本数）。途中で設定を変えても、今の1回は変えない
+  totalMin: 0,        // 今の1回の分数。途中で設定を変えても、今の1回は変えない
 };
 
 function phaseMin(phase = state.phase) {
@@ -191,17 +191,20 @@ function onNext() {
 }
 
 /* ---------- タイマーの表示 ---------- */
-function drawTimer() {
-  const total = state.totalMin;
-  const sec = Math.ceil(remainMs() / 1000);
-  const leftMin = Math.ceil(sec / 60); // 残っている分（濃い白の本数）
+const BARS = 25; // バーの本数は、設定時間によらずいつも25本（要件定義書 v1.3）
 
-  // バー：1本＝1分。終わった分は右から薄くする
+function drawTimer() {
+  const ms = remainMs();
+  const sec = Math.ceil(ms / 1000);
+  // 1本＝その1回の時間÷25。残っている本数（濃い白）を数える
+  const left = Math.ceil((ms * BARS) / (state.totalMin * 60000) - 1e-9);
+
+  // 終わった分は右から薄くする
   const bar = document.getElementById('bar');
-  if (bar.children.length !== total) {
-    bar.innerHTML = '<div class="tick"></div>'.repeat(total);
+  if (bar.children.length !== BARS) {
+    bar.innerHTML = '<div class="tick"></div>'.repeat(BARS);
   }
-  [...bar.children].forEach((t, i) => t.classList.toggle('done', i >= leftMin));
+  [...bar.children].forEach((t, i) => t.classList.toggle('done', i >= left));
 
   document.getElementById('remain-m').textContent = pad(Math.floor(sec / 60));
   document.getElementById('remain-s').textContent = pad(sec % 60);
