@@ -34,6 +34,8 @@
         <div id="remain" class="txt"><span id="remain-m">25</span><span class="small"><span class="colon">:</span><span id="remain-s">00</span></span></div>
       </div>
       <!-- 画面の下：日付・曜日・現在時刻を、同じ大きさ・同じ薄さで目立たないように -->
+      <!-- 時間が来て 00:00 で止まったときのメッセージ（要件定義書 v1.10、F15） -->
+      <div id="done-msg" class="txt" hidden></div>
       <div id="small-clock" class="txt"><span class="ymd">2026.12.15</span><span class="wd">火</span><span id="small-hm">00:00</span></div>
 
       <!-- 操作ボタン：画面をタップしたときだけ数秒出る -->
@@ -67,35 +69,22 @@
           <button type="button" role="radio" data-key="mode" data-value="timer">タイマー</button>
         </div>
       </div>
-      <div class="row" data-key="focusMin">
+      <!-- 集中と休憩の時間は、ボタンから選ぶ（要件定義書 v1.10） -->
+      <div class="row">
         <span class="label">集中</span>
-        <button type="button" class="step" data-d="-1" aria-label="集中を1分減らす">−</button>
-        <span class="val"><span class="num"></span><span class="unit">分</span></span>
-        <button type="button" class="step" data-d="1" aria-label="集中を1分増やす">＋</button>
-      </div>
-      <div class="row" data-key="breakMin">
-        <span class="label">休憩</span>
-        <button type="button" class="step" data-d="-1" aria-label="休憩を1分減らす">−</button>
-        <span class="val"><span class="num"></span><span class="unit">分</span></span>
-        <button type="button" class="step" data-d="1" aria-label="休憩を1分増やす">＋</button>
-      </div>
-      <div class="row" data-key="longBreakMin">
-        <span class="label">長い休憩</span>
-        <button type="button" class="step" data-d="-1" aria-label="長い休憩を1分減らす">−</button>
-        <span class="val"><span class="num"></span><span class="unit">分</span></span>
-        <button type="button" class="step" data-d="1" aria-label="長い休憩を1分増やす">＋</button>
-      </div>
-      <div class="row" data-key="rounds">
-        <span class="label">長い休憩までの回数</span>
-        <button type="button" class="step" data-d="-1" aria-label="回数を1回減らす">−</button>
-        <span class="val"><span class="num"></span><span class="unit">回</span></span>
-        <button type="button" class="step" data-d="1" aria-label="回数を1回増やす">＋</button>
+        <div class="seg" role="radiogroup" aria-label="集中">
+          <button type="button" role="radio" data-key="focusMin" data-value="10">10<span class="unit">分</span></button>
+          <button type="button" role="radio" data-key="focusMin" data-value="25">25<span class="unit">分</span></button>
+          <button type="button" role="radio" data-key="focusMin" data-value="30">30<span class="unit">分</span></button>
+          <button type="button" role="radio" data-key="focusMin" data-value="60">60<span class="unit">分</span></button>
+        </div>
       </div>
       <div class="row">
-        <span class="label">時間が来たら</span>
-        <div class="seg" role="radiogroup" aria-label="時間が来たら">
-          <button type="button" role="radio" data-key="autoNext" data-value="false">タップを待つ</button>
-          <button type="button" role="radio" data-key="autoNext" data-value="true">自動で次へ</button>
+        <span class="label">休憩</span>
+        <div class="seg" role="radiogroup" aria-label="休憩">
+          <button type="button" role="radio" data-key="breakMin" data-value="3">3<span class="unit">分</span></button>
+          <button type="button" role="radio" data-key="breakMin" data-value="5">5<span class="unit">分</span></button>
+          <button type="button" role="radio" data-key="breakMin" data-value="10">10<span class="unit">分</span></button>
         </div>
       </div>
       <div class="foot">
@@ -108,7 +97,7 @@
   <div id="rotate">横にしてください</div>
 
   <!-- 画面を消さない仕組みが使えないときの案内（要件定義書 N4） -->
-  <div id="wake-note" hidden>自動ロックを「なし」にしてください</div>
+  <div id="wake-note" hidden></div>
 
   <script src="sky.js"></script>
   <script src="app.js"></script>

@@ -113,38 +113,34 @@ function drawClock() {
 }
 
 /* ---------- タイマー ----------
-   集中 → 休憩 を「回数」くり返し、最後の集中のあとは長い休憩。そのあとまた1回目から。
+   集中 → 休憩 → 集中 → 休憩 …をくり返す。長い休憩はない（要件定義書 v1.10、F1）。
+   時間が来たら 00:00 で止まり、開始（または次へ）を押すと次が始まる（F5）。
    残り時間は「終わる時刻」から毎回計算するので、開きっぱなしでもずれない（N5）。 */
 
-// 設定の標準の値（F2・F5）
+// 設定の標準の値（F2）
 const DEFAULTS = {
   focusMin: 25,       // 集中
   breakMin: 5,        // 休憩
-  longBreakMin: 15,   // 長い休憩
-  rounds: 4,          // 長い休憩までの集中の回数
-  autoNext: false,    // false：時間が来たら止まって、開始を待つ（標準、要件定義書 v1.1） ／ true：自動で次へ進む
   mode: 'clock',      // 'clock'：① 時計モード（初めて開いたとき） ／ 'timer'：② タイマーモード（F11、F13）
 };
-// 設定できる範囲
-const LIMITS = {
-  focusMin: [1, 90],
-  breakMin: [1, 30],
-  longBreakMin: [1, 60],
-  rounds: [1, 8],
+// 選べる分数（F2、要件定義書 v1.10）
+const CHOICES = {
+  focusMin: [10, 25, 30, 60],
+  breakMin: [3, 5, 10],
 };
 
 /* 設定は端末の中（localStorage）に保存する（F10、N7） */
-const STORE_KEY = 'nagi.settings.v1'; // モード・時間・切り替わり
+const STORE_KEY = 'nagi.settings.v1'; // モードと時間
 
 function loadSettings() {
   const s = { ...DEFAULTS };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-    for (const k of Object.keys(LIMITS)) {
+    // 選べる分数のどれかのときだけ使う（前の版の 1分きざみの値などは、標準に戻す）
+    for (const k of Object.keys(CHOICES)) {
       const v = Number(saved[k]);
-      if (Number.isInteger(v) && v >= LIMITS[k][0] && v <= LIMITS[k][1]) s[k] = v;
+      if (CHOICES[k].includes(v)) s[k] = v;
     }
-    if (typeof saved.autoNext === 'boolean') s.autoNext = saved.autoNext;
     if (saved.mode === 'clock' || saved.mode === 'timer') s.mode = saved.mode;
   } catch (e) { /* 読めないときは標準の値を使う */ }
   return s;
@@ -157,32 +153,26 @@ function saveSettings() {
 const settings = loadSettings();
 
 const state = {
-  round: 1,           // 何回目の集中か（1〜rounds）
-  phase: 'focus',     // 'focus'：集中、'break'：休憩、'long'：長い休憩
+  phase: 'focus',     // 'focus'：集中、'break'：休憩
   running: false,
+  ended: false,       // 時間が来て 00:00 で止まっているとき true（F5）
   endAt: 0,           // 動いているとき：終わる時刻（ミリ秒）
   remainMs: 0,        // 止まっているとき：残りのミリ秒
   totalMin: 0,        // 今の1回の分数。途中で設定を変えても、今の1回は変えない
 };
 
 function phaseMin(phase = state.phase) {
-  if (phase === 'focus') return settings.focusMin;
-  if (phase === 'break') return settings.breakMin;
-  return settings.longBreakMin;
+  return phase === 'focus' ? settings.focusMin : settings.breakMin;
 }
 
 function remainMs(now = Date.now()) {
   return state.running ? Math.max(0, state.endAt - now) : state.remainMs;
 }
 
-/* 次の1回へ進める（集中 → 休憩、休憩 → 次の集中）。時間は満タンにする。 */
+/* 次の1回へ進める（集中 → 休憩、休憩 → 集中）。時間は満タンにする。 */
 function goNextPhase() {
-  if (state.phase === 'focus') {
-    state.phase = state.round >= settings.rounds ? 'long' : 'break';
-  } else {
-    state.round = state.phase === 'long' ? 1 : state.round + 1;
-    state.phase = 'focus';
-  }
+  state.phase = state.phase === 'focus' ? 'break' : 'focus';
+  state.ended = false;
   state.totalMin = phaseMin();
   state.remainMs = state.totalMin * 60000;
 }
@@ -199,36 +189,41 @@ function pause() {
   state.running = false;
 }
 
-/* 時間が来たかを調べて、次へ進める。
-   画面が隠れていて何回分も過ぎていたときも、終わる時刻を順につないで追いつく。 */
+/* 時間が来たかを調べる。来ていたら 00:00 で止める（自動では次へ進まない。F5） */
 function update(now = Date.now()) {
-  while (state.running && now >= state.endAt) {
-    const endedAt = state.endAt;
-    goNextPhase();
-    if (settings.autoNext) {
-      state.endAt = endedAt + state.remainMs; // 前の1回が終わった時刻から数える
-    } else {
-      state.running = false;                  // 止まって、開始を待つ
-    }
+  if (state.running && now >= state.endAt) {
+    state.running = false;
+    state.remainMs = 0;
+    state.ended = true;
   }
 }
 
-/* 開始／一時停止（同じボタンで切り替える） */
+/* 開始／一時停止（同じボタンで切り替える）。
+   00:00 で止まっているときに押すと、次の1回が満タンから始まる */
 function onToggle() {
   update();
-  if (state.running) pause(); else start();
+  if (state.ended) { goNextPhase(); start(); }
+  else if (state.running) pause();
+  else start();
   draw();
 }
 
-/* 次へ：今の1回を飛ばす。動いていれば、次の1回もそのまま動かす。 */
+/* 次へ：今の1回を飛ばす。動いていれば、次の1回もそのまま動かす。
+   00:00 で止まっているときに押すと、開始と同じく次の1回が始まる */
 function onNext() {
   update();
-  const wasRunning = state.running;
+  const startNext = state.running || state.ended;
   state.running = false;
   goNextPhase();
-  if (wasRunning) start();
+  if (startNext) start();
   draw();
 }
+
+/* 時間が来たときのメッセージ（F15、3.5） */
+const DONE_MSG = {
+  focus: 'おつかれさまでした。休憩しましょう', // 集中が終わったとき
+  break: '休憩おわり。集中を始めましょう',     // 休憩が終わったとき
+};
 
 /* ---------- タイマーの表示 ---------- */
 const BARS = 25; // バーの本数は、設定時間によらずいつも25本（要件定義書 v1.3）
@@ -249,6 +244,10 @@ function drawTimer() {
   document.getElementById('remain-m').textContent = pad(Math.floor(sec / 60));
   document.getElementById('remain-s').textContent = pad(sec % 60);
   document.getElementById('phase').textContent = state.phase === 'focus' ? 'FOCUS' : 'BREAK';
+  // 00:00 で止まっている間だけ、メッセージを出す
+  const msg = document.getElementById('done-msg');
+  msg.hidden = !state.ended;
+  if (state.ended) msg.textContent = DONE_MSG[state.phase];
   // 開始（三角）と一時停止（縦の2本線）を、同じボタンで切り替える
   document.getElementById('ico-toggle').setAttribute('d', state.running ? ICON_PAUSE : ICON_PLAY);
   document.getElementById('label-toggle').textContent = state.running ? '一時停止' : '開始';
@@ -263,13 +262,6 @@ function draw() {
 const panel = document.getElementById('settings');
 
 function drawSettings() {
-  panel.querySelectorAll('.row[data-key]').forEach((row) => {
-    const k = row.dataset.key;
-    row.querySelector('.num').textContent = settings[k];
-    const [lo, hi] = LIMITS[k];
-    row.querySelector('[data-d="-1"]').disabled = settings[k] <= lo;
-    row.querySelector('[data-d="1"]').disabled = settings[k] >= hi;
-  });
   panel.querySelectorAll('.seg button').forEach((b) => {
     b.setAttribute('aria-checked', String(b.dataset.value === String(settings[b.dataset.key])));
   });
@@ -279,7 +271,7 @@ function drawSettings() {
    今の1回がまだ始まっていない（止まっていて、時間が満タン）なら、新しい分数にする。
    途中のときは今の1回はそのままにして、次の1回から新しい分数にする。 */
 function applySettings() {
-  const fresh = !state.running && state.remainMs === state.totalMin * 60000;
+  const fresh = !state.running && !state.ended && state.remainMs === state.totalMin * 60000;
   if (fresh) {
     state.totalMin = phaseMin();
     state.remainMs = state.totalMin * 60000;
@@ -294,23 +286,15 @@ function changeSetting(fn) {
   applySettings();
 }
 
-panel.querySelectorAll('.row[data-key]').forEach((row) => {
-  const k = row.dataset.key;
-  row.querySelectorAll('.step').forEach((btn) => {
-    btn.addEventListener('click', () => changeSetting(() => {
-      const [lo, hi] = LIMITS[k];
-      settings[k] = Math.min(hi, Math.max(lo, settings[k] + Number(btn.dataset.d)));
-    }));
-  });
-});
+// ボタンから選ぶ：モード、集中と休憩の分数（要件定義書 v1.10）
 panel.querySelectorAll('.seg button').forEach((b) => {
   b.addEventListener('click', () => {
     const k = b.dataset.key;
     if (k === 'mode') { setMode(b.dataset.value); return; }
-    changeSetting(() => { settings[k] = b.dataset.value === 'true'; });
+    changeSetting(() => { settings[k] = Number(b.dataset.value); });
   });
 });
-// 標準に戻す：時間と切り替わりを標準の値にする（モードはそのまま）
+// 標準に戻す：時間を標準の値にする（モードはそのまま）
 document.getElementById('btn-reset').addEventListener('click', () => changeSetting(() => {
   Object.assign(settings, DEFAULTS, { mode: settings.mode });
 }));
@@ -328,11 +312,11 @@ document.getElementById('btn-close').addEventListener('click', () => {
 /* ---------- モード（F11〜F13） ---------- */
 const face = document.getElementById('face');
 
-/* タイマーを最初の状態（1回目の集中の始め）に戻す */
+/* タイマーを最初の状態（集中の始め）に戻す */
 function resetTimer() {
-  state.round = 1;
   state.phase = 'focus';
   state.running = false;
+  state.ended = false;
   state.totalMin = phaseMin();
   state.remainMs = state.totalMin * 60000;
 }
@@ -419,42 +403,55 @@ document.getElementById('btn-next').addEventListener('click', onNext);
    Screen Wake Lock で画面が暗くならないようにする。画面から離れると外れるので、戻ったらかけ直す。
    使えない端末では、開いたときに案内を数秒出す。 */
 const NOTE_MS = 8000;
+const NOTE_TAP = '画面をタップすると、画面が消えなくなります';
+const NOTE_LOCK = '自動ロックを「なし」にしてください';
 let wakeLock = null;
 let noteTimer;
 
-function showWakeNote() {
+/* 案内を出す。tap が true のときはタップを促す案内で、タップするまで出したまま。
+   false のときは自動ロックの案内で、8秒で消す（要件定義書 v1.10、N4） */
+function showWakeNote(tap) {
   const note = document.getElementById('wake-note');
+  note.textContent = tap ? NOTE_TAP : NOTE_LOCK;
   note.hidden = false;
   note.classList.remove('fade');
   clearTimeout(noteTimer);
+  if (tap) return;
   noteTimer = setTimeout(() => {
     note.classList.add('fade');
     noteTimer = setTimeout(() => { note.hidden = true; }, 600);
   }, NOTE_MS);
 }
 
+function hideWakeNote() {
+  clearTimeout(noteTimer);
+  document.getElementById('wake-note').hidden = true;
+}
+
 let wakeAsking = false;
-async function keepAwake() {
+/* byTap：画面をタップしたときに呼ばれたら true */
+async function keepAwake(byTap = false) {
   if (document.hidden || wakeLock || wakeAsking) return;
-  if (!('wakeLock' in navigator)) { showWakeNote(); return; }
+  if (!('wakeLock' in navigator)) { showWakeNote(false); return; }
   wakeAsking = true;
   // 返事がなかなか来ないときも、案内を出す（かけられたら消す）
-  const slow = setTimeout(() => { if (!wakeLock) showWakeNote(); }, 3000);
+  const slow = setTimeout(() => { if (!wakeLock) showWakeNote(!byTap); }, 3000);
   try {
     wakeLock = await navigator.wakeLock.request('screen');
     wakeLock.addEventListener('release', () => { wakeLock = null; });
-    document.getElementById('wake-note').hidden = true;
+    hideWakeNote();
   } catch (e) {
-    // 端末によっては、画面をタップした後でないとかけられない。タップでもう一度試す
-    showWakeNote();
+    // iPad などでは、開いた直後は断られ、画面をタップした後なら受け付けられる。
+    // 開いた直後に断られたらタップを促し、タップしても断られたら自動ロックの案内にする
+    showWakeNote(!byTap);
   } finally {
     clearTimeout(slow);
     wakeAsking = false;
   }
 }
 
-document.addEventListener('visibilitychange', keepAwake);
-document.addEventListener('click', keepAwake);
+document.addEventListener('visibilitychange', () => keepAwake(false));
+document.addEventListener('click', () => keepAwake(true));
 
 /* ---------- オフライン（要件定義書 N6） ---------- */
 if ('serviceWorker' in navigator) {
