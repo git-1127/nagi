@@ -283,6 +283,11 @@ function drawSettings() {
   });
 }
 
+/* ---------- アプリのバージョン（要件定義書 v1.21） ----------
+   設定の画面のいちばん下に出す。sw.js の CACHE（'nagi-v21' など）と、同じ番号にそろえる */
+const APP_VERSION = 'v21';
+document.getElementById('app-version').textContent = APP_VERSION;
+
 /* ---------- 全画面（F17、要件定義書 v1.19） ----------
    ブラウザのタブやアドレスバーを隠して、画面いっぱいに出す。保存はしない（開き直すと、ブラウザの決まりで元に戻る）。
    Mac の Chrome など、全画面が使えるブラウザのときだけ、設定に行を出す。
@@ -315,7 +320,14 @@ function hideCursorSoon() {
   document.documentElement.classList.remove('no-cursor');
   if (isFullscreen()) cursorTimer = setTimeout(() => document.documentElement.classList.add('no-cursor'), CURSOR_MS);
 }
-document.addEventListener('mousemove', () => { if (isFullscreen()) hideCursorSoon(); });
+// Chrome は、時計を書き換えるたびに、マウスを動かしていなくても mousemove を出すことがある。
+// そのため、カーソルの位置が実際に変わったときだけ「動いた」とみなす
+let lastMouse = null;
+document.addEventListener('mousemove', (e) => {
+  const moved = !lastMouse || Math.abs(e.screenX - lastMouse.x) + Math.abs(e.screenY - lastMouse.y) >= 3;
+  lastMouse = { x: e.screenX, y: e.screenY };
+  if (moved && isFullscreen()) hideCursorSoon();
+});
 
 // 全画面が変わったとき（Esc キーで戻したときも）、設定の表示とカーソルを合わせる
 function onFullscreenChange() {
