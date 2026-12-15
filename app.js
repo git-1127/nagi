@@ -122,7 +122,15 @@ const DEFAULTS = {
   focusMin: 25,       // 集中
   breakMin: 5,        // 休憩
   mode: 'clock',      // 'clock'：① 時計モード（初めて開いたとき） ／ 'timer'：② タイマーモード（F11、F13）
+  bgm: 'off',         // BGM：'off'（初めて開いたとき） ／ 'on'（F16、要件定義書 v1.15）
+  bgmVol: 'm',        // BGM の音量：'s' 小 ／ 'm' 中 ／ 'l' 大
 };
+// BGM の選べる値と、音量の大きさ
+const BGM_CHOICES = {
+  bgm: ['off', 'on'],
+  bgmVol: ['s', 'm', 'l'],
+};
+const BGM_LEVEL = { s: 0.3, m: 0.5, l: 0.75 };
 // 選べる分数（F2、要件定義書 v1.10）
 const CHOICES = {
   focusMin: [10, 25, 30, 60],
@@ -130,7 +138,7 @@ const CHOICES = {
 };
 
 /* 設定は端末の中（localStorage）に保存する（F10、N7） */
-const STORE_KEY = 'nagi.settings.v1'; // モードと時間
+const STORE_KEY = 'nagi.settings.v1'; // モード・時間・BGM
 
 function loadSettings() {
   const s = { ...DEFAULTS };
@@ -142,6 +150,9 @@ function loadSettings() {
       if (CHOICES[k].includes(v)) s[k] = v;
     }
     if (saved.mode === 'clock' || saved.mode === 'timer') s.mode = saved.mode;
+    for (const k of Object.keys(BGM_CHOICES)) {
+      if (BGM_CHOICES[k].includes(saved[k])) s[k] = saved[k];
+    }
   } catch (e) { /* 読めないときは標準の値を使う */ }
   return s;
 }
@@ -291,12 +302,17 @@ panel.querySelectorAll('.seg button').forEach((b) => {
   b.addEventListener('click', () => {
     const k = b.dataset.key;
     if (k === 'mode') { setMode(b.dataset.value); return; }
+    if (k in BGM_CHOICES) {
+      changeSetting(() => { settings[k] = b.dataset.value; });
+      applyBgm(); // ボタンを押したときなので、すぐ流し始められる
+      return;
+    }
     changeSetting(() => { settings[k] = Number(b.dataset.value); });
   });
 });
-// 標準に戻す：時間を標準の値にする（モードはそのまま）
+// 標準に戻す：時間を標準の値にする（モードと BGM はそのまま）
 document.getElementById('btn-reset').addEventListener('click', () => changeSetting(() => {
-  Object.assign(settings, DEFAULTS, { mode: settings.mode });
+  Object.assign(settings, DEFAULTS, { mode: settings.mode, bgm: settings.bgm, bgmVol: settings.bgmVol });
 }));
 document.getElementById('btn-settings').addEventListener('click', () => {
   hideControls();
@@ -452,6 +468,25 @@ async function keepAwake(byTap = false) {
 
 document.addEventListener('visibilitychange', () => keepAwake(false));
 document.addEventListener('click', () => keepAwake(true));
+
+/* ---------- BGM（F16、要件定義書 v1.15） ----------
+   オンの間は、モードやタイマーの状態に関係なく、ずっと流す。
+   iPhone・iPad では、画面をタップしたときでないと音を鳴らせないので、タップのたびに確かめる */
+function applyBgm() {
+  if (typeof NagiBGM === 'undefined') return;
+  NagiBGM.setVolume(BGM_LEVEL[settings.bgmVol]);
+  if (settings.bgm === 'on') {
+    if (!NagiBGM.playing) NagiBGM.start().catch(() => { /* 鳴らせないときは、次のタップで試す */ });
+    else NagiBGM.wake();
+  } else if (NagiBGM.playing) {
+    NagiBGM.stop();
+  }
+}
+document.addEventListener('click', applyBgm);
+// 画面に戻ったとき（Mac のブラウザなど、タップなしで動かし直せる場合）
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && settings.bgm === 'on' && typeof NagiBGM !== 'undefined') NagiBGM.wake();
+});
 
 /* ---------- オフライン（要件定義書 N6） ---------- */
 if ('serviceWorker' in navigator) {

@@ -87,6 +87,22 @@
           <button type="button" role="radio" data-key="breakMin" data-value="10">10<span class="unit">分</span></button>
         </div>
       </div>
+      <!-- BGM のオン・オフと音量（要件定義書 v1.15、F16） -->
+      <div class="row">
+        <span class="label">BGM</span>
+        <div class="seg" role="radiogroup" aria-label="BGM">
+          <button type="button" role="radio" data-key="bgm" data-value="off">オフ</button>
+          <button type="button" role="radio" data-key="bgm" data-value="on">オン</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">BGM の音量</span>
+        <div class="seg" role="radiogroup" aria-label="BGM の音量">
+          <button type="button" role="radio" data-key="bgmVol" data-value="s">小</button>
+          <button type="button" role="radio" data-key="bgmVol" data-value="m">中</button>
+          <button type="button" role="radio" data-key="bgmVol" data-value="l">大</button>
+        </div>
+      </div>
       <div class="foot">
         <button type="button" id="btn-reset">標準に戻す</button>
         <button type="button" id="btn-close">閉じる</button>
@@ -100,6 +116,7 @@
   <div id="wake-note" hidden></div>
 
   <script src="sky.js"></script>
+  <script src="bgm.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

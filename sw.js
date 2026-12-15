@@ -3,12 +3,13 @@
 /* オフラインで開けるようにする（要件定義書 N6）。
    ネットにつながるときは新しいファイルを取りに行き、取れたら手元にも残す。
    つながらないときは、手元に残したファイルで開く。 */
-const CACHE = 'nagi-v14';
+const CACHE = 'nagi-v15';
 const FILES = [
   './',
   'index.html',
   'style.css',
   'sky.js',
+  'bgm.js',
   'app.js',
   'manifest.webmanifest',
   'icons/icon.svg',
