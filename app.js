@@ -1,25 +1,22 @@
 'use strict';
 
-/* ---------- 空と海の色（画面イメージ v18 の「昼」） ----------
-   段階4で、7つの目印の色を時刻に合わせて混ぜるようにする。 */
-const DAY = {
-  // 空：上 → 真ん中 → 水平線。[位置, 色, 不透明度]
-  sky: [[0, '#086a9a', 1], [0.6, '#0393bc', 1], [0.9, '#a9d7e0', 0.9], [1, '#a9d7e0', 1]],
-  // 海：水平線 → 手前
-  sea: [[0, '#3a96c0'], [0.05, '#0f78b0'], [0.35, '#0966a3'], [1, '#05498a']],
-  // 光のむらの色（0〜1 の RGB）と濃さ
-  shimmer: [0.659, 0.847, 0.918],
-  shimmerOpacity: 0.30,
-  // 水平線のかすみ
-  haze: '#a9d7e0',
-  hazeOpacity: 0.4,
-};
+/* ---------- 空と海 ----------
+   色は sky.js の skyAt() が、その時刻の色を返す（7つの目印の色を混ぜたもの）。 */
 
 const HORIZON = 0.65; // 水平線の高さ（画面の上から 65%）
 
 function stops(list) {
   return list.map(([o, c, a = 1]) =>
     `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`).join('');
+}
+
+// 太陽のある方向（右寄り）の水平線のあたりの色づき。v18 の 1600×900 の座標で書き、画面の大きさに合わせて縮める
+function glow(id, p, r, shape, opacity, sx, sy) {
+  const t = `scale(${sx} ${sy}) translate(1050 585) scale(${shape}) translate(-1050 -585)`;
+  return `<radialGradient id="${id}" cx="1050" cy="585" r="${r}" gradientUnits="userSpaceOnUse" gradientTransform="${t}">
+      <stop offset="0" stop-color="${p.glow}" stop-opacity="${opacity.toFixed(3)}"/>
+      <stop offset="1" stop-color="${p.glow}" stop-opacity="0"/>
+    </radialGradient>`;
 }
 
 /* 画面の大きさに合わせて、背景の SVG を作る。動きはなし。 */
@@ -31,15 +28,24 @@ function drawBackground(p) {
   const sx = W / 1600;
   const sy = H / 900;
   const [r, g, b] = p.shimmer;
+  const haze = p.sky[2];
+  const sky = [[0, p.sky[0]], [0.6, p.sky[1]], [0.9, p.sky[2], 0.9], [1, p.sky[2]]];
+  const sea = [[0, p.sea[0]], [0.05, p.sea[1]], [0.35, p.sea[2]], [1, p.sea[3]]];
+  const hasGlow = p.glowOpacity > 0.001;
+  // 星：夜だけ。v18 と同じ位置に、濃さを夜の度合いに合わせて
+  const stars = p.stars > 0.001
+    ? STARS.map(([x, y, rad, o]) =>
+      `<circle cx="${(x * sx).toFixed(1)}" cy="${(y * sy).toFixed(1)}" r="${rad}" fill="#fff" opacity="${(o * p.stars).toFixed(3)}"/>`).join('')
+    : '';
 
   document.getElementById('bg').innerHTML = `
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${stops(p.sky)}</linearGradient>
-    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">${stops(p.sea)}</linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${stops(sky)}</linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">${stops(sea)}</linearGradient>
     <filter id="shn" x="0" y="${hy}" width="${W}" height="${seaH}" filterUnits="userSpaceOnUse">
       <feTurbulence type="fractalNoise" baseFrequency="${(0.0011 / sx).toFixed(5)} ${(0.016 / sy).toFixed(5)}" numOctaves="3" seed="21"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 ${r}  0 0 0 0 ${g}  0 0 0 0 ${b}  0 0 0 2.6 -1.25"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 ${r.toFixed(3)}  0 0 0 0 ${g.toFixed(3)}  0 0 0 0 ${b.toFixed(3)}  0 0 0 2.6 -1.25"/>
       <feGaussianBlur stdDeviation="${(14 * sx).toFixed(2)} ${(2 * sy).toFixed(2)}"/>
     </filter>
     <linearGradient id="shg" x1="0" y1="${hy}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">
@@ -49,15 +55,19 @@ function drawBackground(p) {
       <stop offset="1" stop-color="#fff" stop-opacity="0.3"/>
     </linearGradient>
     <mask id="shm"><rect y="${hy}" width="${W}" height="${seaH}" fill="url(#shg)"/></mask>
+    ${hasGlow ? glow('gw', p, 900, '1 0.45', p.glowOpacity, sx, sy) + glow('gs', p, 700, '0.5 0.5', p.glowOpacity * 0.8, sx, sy) : ''}
     <linearGradient id="hz" x1="0" y1="${hy - 40 * sy}" x2="0" y2="${hy + 30 * sy}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${p.haze}" stop-opacity="0"/>
-      <stop offset="0.57" stop-color="${p.haze}" stop-opacity="${p.hazeOpacity}"/>
-      <stop offset="1" stop-color="${p.haze}" stop-opacity="0"/>
+      <stop offset="0" stop-color="${haze}" stop-opacity="0"/>
+      <stop offset="0.57" stop-color="${haze}" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="${haze}" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect width="${W}" height="${hy}" fill="url(#sky)"/>
+  ${hasGlow ? `<rect width="${W}" height="${hy}" fill="url(#gw)"/>` : ''}
+  ${stars}
   <rect y="${hy}" width="${W}" height="${seaH}" fill="url(#sea)"/>
-  <g mask="url(#shm)" opacity="${p.shimmerOpacity}"><rect y="${hy}" width="${W}" height="${seaH}" filter="url(#shn)"/></g>
+  <g mask="url(#shm)" opacity="${p.shimmerOpacity.toFixed(3)}"><rect y="${hy}" width="${W}" height="${seaH}" filter="url(#shn)"/></g>
+  ${hasGlow ? `<rect y="${hy}" width="${W}" height="${seaH}" fill="url(#gs)"/>` : ''}
   <rect y="${hy - 40 * sy}" width="${W}" height="${70 * sy}" fill="url(#hz)"/>
 </svg>`;
 }
@@ -336,9 +346,18 @@ face.addEventListener('click', (e) => {
 });
 
 /* ---------- 起動 ---------- */
+let skyMinute = -1;
+function drawSky(force = false) {
+  const m = Math.floor(Date.now() / 60000);
+  if (!force && m === skyMinute) return; // 色は1分ごとに変える
+  skyMinute = m;
+  drawBackground(skyAt(new Date()));
+}
+
 function tick() {
   update();
   draw();
+  drawSky();
   // 次の秒の変わり目に合わせて呼ぶ
   setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
 }
@@ -346,12 +365,12 @@ function tick() {
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => drawBackground(DAY), 150);
+  resizeTimer = setTimeout(() => drawSky(true), 150);
 });
 
 // 画面に戻ってきたら、すぐに表示を追いつかせる
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { update(); draw(); }
+  if (!document.hidden) { update(); draw(); drawSky(); }
 });
 
 document.getElementById('btn-toggle').addEventListener('click', onToggle);
@@ -359,5 +378,4 @@ document.getElementById('btn-next').addEventListener('click', onNext);
 
 resetTimer();
 face.dataset.mode = settings.mode; // 前回のモードで開く（初めては時計モード）
-drawBackground(DAY);
 tick();
