@@ -134,23 +134,23 @@ body {
 }
 #remain .small { font-size: 8.889vh; margin-left: 0.667vh; } /* 80、dx 6 */
 
+/* 画面の下の中央：日付・曜日・時刻を同じ大きさ・同じ薄い白で（要件定義書 v1.6）。
+   設定のアイコンと上下の中心をそろえる */
 #small-clock {
-  top: 76.667vh;           /* 690 */
-  font-size: 5.556vh;      /* 50 */
-}
-/* 時刻の横の日付と曜日：小さく、薄くして目立たないように（要件定義書 v1.5） */
-#small-clock .sub {
-  font-size: 0.6em;        /* 30 */
-  margin-left: 0.9em;
-  opacity: 0.6;
+  left: 50%;
+  top: calc(100vh - var(--edge) - var(--icon) / 2);
+  transform: translate(-50%, -50%);
+  font-size: max(3.333vh, 13px); /* 30 */
   letter-spacing: 0.02em;
+  opacity: 0.6;
 }
+#small-hm { margin-left: 0.8em; }
 
-/* 操作ボタン：画面をタップしたときだけ数秒出る半透明の帯。設定のアイコンと高さをそろえる */
+/* 操作ボタン：画面をタップしたときだけ出る半透明の帯。水平線の下の中央に出す（要件定義書 v1.6） */
 #controls {
   position: absolute;
   left: 50%;
-  top: calc(100vh - var(--edge) - var(--icon) / 2);
+  top: 74.667vh;           /* 帯の中心 672（v21 で時刻があった高さ） */
   transform: translate(-50%, -50%);
   width: max(30vw, 260px);    /* 480 */
   height: max(6.667vh, 34px); /* 60 */

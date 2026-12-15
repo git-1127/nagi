@@ -75,7 +75,7 @@ function drawClock() {
   const ymd = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
   document.querySelectorAll('.ymd').forEach((e) => { e.textContent = ymd; });
   document.querySelectorAll('.wd').forEach((e) => { e.textContent = WEEK[d.getDay()]; });
-  // ② タイマーモード：時刻を小さく（時・分だけ）。横に日付と曜日（同じ .ymd・.wd に入る）
+  // ② タイマーモード：画面の下に、日付・曜日（同じ .ymd・.wd に入る）の後に時刻（時・分だけ）
   document.getElementById('small-hm').textContent = hm;
 }
 
