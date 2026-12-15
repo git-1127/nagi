@@ -11,27 +11,36 @@
   <!-- 背景（空と海）。app.js が画面の大きさに合わせて SVG を描く -->
   <div id="bg" aria-hidden="true"></div>
 
-  <main id="face">
-    <div id="date" class="txt">2026.12.15 火</div>
-    <div id="clock" class="txt"><span id="clock-hm">00:00</span><span class="small"><span class="colon">:</span><span id="clock-s">00</span></span></div>
+  <main id="face" data-mode="clock">
+    <!-- ① 時計モード -->
+    <section id="clock-mode">
+      <div id="big-clock" class="txt center"><span id="big-hm">00:00</span><span class="small"><span class="colon">:</span><span id="big-s">00</span></span></div>
+      <div id="date" class="txt center">2026.12.15 火</div>
+    </section>
 
-    <div id="bar" aria-hidden="true"></div>
+    <!-- ② タイマーモード -->
+    <section id="timer-mode">
+      <div id="phase" class="txt center">FOCUS</div>
+      <div id="timer-row">
+        <div id="bar" aria-hidden="true"></div>
+        <div id="remain" class="txt"><span id="remain-m">25</span><span class="small"><span class="colon">:</span><span id="remain-s">00</span></span></div>
+      </div>
+      <div id="small-clock" class="txt center">00:00</div>
 
-    <div id="remain" class="txt"><span id="remain-m">25</span><span class="small"><span class="colon">:</span><span id="remain-s">00</span></span></div>
-    <div id="phase" class="txt">FOCUS</div>
-
-    <div id="controls">
-      <button id="btn-toggle" type="button">▶︎ 開始</button>
-      <button id="btn-next" type="button">⏭ 次へ</button>
-    </div>
+      <!-- 操作ボタン：画面をタップしたときだけ数秒出る -->
+      <div id="controls">
+        <button id="btn-toggle" type="button">▶︎ 開始</button>
+        <button id="btn-next" type="button">⏭ 次へ</button>
+      </div>
+    </section>
 
     <button id="btn-settings" type="button" aria-label="設定">
       <svg viewBox="0 0 60 60" aria-hidden="true">
         <circle cx="30" cy="30" r="28" fill="none" stroke="#fff" stroke-width="3.5"/>
         <g stroke="#fff" stroke-width="3.5" stroke-linecap="round">
-          <line x1="15" y1="21" x2="45" y2="21"/>
-          <line x1="15" y1="30" x2="45" y2="30"/>
-          <line x1="15" y1="39" x2="45" y2="39"/>
+          <line x1="16" y1="21" x2="44" y2="21"/>
+          <line x1="16" y1="30" x2="44" y2="30"/>
+          <line x1="16" y1="39" x2="44" y2="39"/>
         </g>
       </svg>
     </button>
@@ -41,6 +50,13 @@
   <section id="settings" hidden aria-label="設定">
     <div class="panel">
       <h1>設定</h1>
+      <div class="row">
+        <span class="label">モード</span>
+        <div class="seg" role="radiogroup" aria-label="モード">
+          <button type="button" role="radio" data-key="mode" data-value="clock">時計</button>
+          <button type="button" role="radio" data-key="mode" data-value="timer">タイマー</button>
+        </div>
+      </div>
       <div class="row" data-key="focusMin">
         <span class="label">集中</span>
         <button type="button" class="step" data-d="-1" aria-label="集中を1分減らす">−</button>
@@ -68,8 +84,8 @@
       <div class="row">
         <span class="label">時間が来たら</span>
         <div class="seg" role="radiogroup" aria-label="時間が来たら">
-          <button type="button" role="radio" data-auto="false">タップを待つ</button>
-          <button type="button" role="radio" data-auto="true">自動で次へ</button>
+          <button type="button" role="radio" data-key="autoNext" data-value="false">タップを待つ</button>
+          <button type="button" role="radio" data-key="autoNext" data-value="true">自動で次へ</button>
         </div>
       </div>
       <div class="foot">

@@ -68,10 +68,14 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function drawClock() {
   const d = new Date();
+  const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  // ① 時計モード：時刻を大きく（秒あり）、下に日付と曜日
+  document.getElementById('big-hm').textContent = hm;
+  document.getElementById('big-s').textContent = pad(d.getSeconds());
   document.getElementById('date').textContent =
     `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${WEEK[d.getDay()]}`;
-  document.getElementById('clock-hm').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  document.getElementById('clock-s').textContent = pad(d.getSeconds());
+  // ② タイマーモード：時刻を小さく（時・分だけ）
+  document.getElementById('small-clock').textContent = hm;
 }
 
 /* ---------- タイマー ----------
@@ -85,6 +89,7 @@ const DEFAULTS = {
   longBreakMin: 15,   // 長い休憩
   rounds: 4,          // 長い休憩までの集中の回数
   autoNext: false,    // false：時間が来たら止まって、開始を待つ（標準、要件定義書 v1.1） ／ true：自動で次へ進む
+  mode: 'clock',      // 'clock'：① 時計モード（初めて開いたとき） ／ 'timer'：② タイマーモード（F11、F13）
 };
 // 設定できる範囲
 const LIMITS = {
@@ -95,7 +100,7 @@ const LIMITS = {
 };
 
 /* 設定は端末の中（localStorage）に保存する（F10、N7） */
-const STORE_KEY = 'nagi.settings.v1';
+const STORE_KEY = 'nagi.settings.v1'; // モード・時間・切り替わり
 
 function loadSettings() {
   const s = { ...DEFAULTS };
@@ -106,6 +111,7 @@ function loadSettings() {
       if (Number.isInteger(v) && v >= LIMITS[k][0] && v <= LIMITS[k][1]) s[k] = v;
     }
     if (typeof saved.autoNext === 'boolean') s.autoNext = saved.autoNext;
+    if (saved.mode === 'clock' || saved.mode === 'timer') s.mode = saved.mode;
   } catch (e) { /* 読めないときは標準の値を使う */ }
   return s;
 }
@@ -229,7 +235,7 @@ function drawSettings() {
     row.querySelector('[data-d="1"]').disabled = settings[k] >= hi;
   });
   panel.querySelectorAll('.seg button').forEach((b) => {
-    b.setAttribute('aria-checked', String(b.dataset.auto === String(settings.autoNext)));
+    b.setAttribute('aria-checked', String(b.dataset.value === String(settings[b.dataset.key])));
   });
 }
 
@@ -262,12 +268,18 @@ panel.querySelectorAll('.row[data-key]').forEach((row) => {
   });
 });
 panel.querySelectorAll('.seg button').forEach((b) => {
-  b.addEventListener('click', () => changeSetting(() => { settings.autoNext = b.dataset.auto === 'true'; }));
+  b.addEventListener('click', () => {
+    const k = b.dataset.key;
+    if (k === 'mode') { setMode(b.dataset.value); return; }
+    changeSetting(() => { settings[k] = b.dataset.value === 'true'; });
+  });
 });
+// 標準に戻す：時間と切り替わりを標準の値にする（モードはそのまま）
 document.getElementById('btn-reset').addEventListener('click', () => changeSetting(() => {
-  Object.assign(settings, DEFAULTS);
+  Object.assign(settings, DEFAULTS, { mode: settings.mode });
 }));
 document.getElementById('btn-settings').addEventListener('click', () => {
+  hideControls();
   drawSettings();
   panel.hidden = false;
   document.body.classList.add('in-settings');
@@ -275,6 +287,51 @@ document.getElementById('btn-settings').addEventListener('click', () => {
 document.getElementById('btn-close').addEventListener('click', () => {
   panel.hidden = true;
   document.body.classList.remove('in-settings');
+});
+
+/* ---------- モード（F11〜F13） ---------- */
+const face = document.getElementById('face');
+
+/* タイマーを最初の状態（1回目の集中の始め）に戻す */
+function resetTimer() {
+  state.round = 1;
+  state.phase = 'focus';
+  state.running = false;
+  state.totalMin = phaseMin();
+  state.remainMs = state.totalMin * 60000;
+}
+
+function setMode(mode) {
+  if (mode === settings.mode) return;
+  settings.mode = mode;
+  // 時計モードに切り替えたら、タイマーは止めて最初に戻す（F12）
+  if (mode === 'clock') resetTimer();
+  hideControls();
+  saveSettings();
+  drawSettings();
+  face.dataset.mode = mode;
+  draw();
+}
+
+/* ---------- 操作ボタン（F14）：タイマーモードで画面をタップしたときだけ数秒出す ---------- */
+const controls = document.getElementById('controls');
+const SHOW_MS = 4000;
+let hideTimer;
+
+function showControls() {
+  controls.classList.add('show');
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(hideControls, SHOW_MS);
+}
+function hideControls() {
+  controls.classList.remove('show');
+  clearTimeout(hideTimer);
+}
+
+face.addEventListener('click', (e) => {
+  if (settings.mode !== 'timer') return;
+  if (e.target.closest('#btn-settings')) return;
+  showControls(); // ボタンを押したときも、出ている時間をのばす
 });
 
 /* ---------- 起動 ---------- */
@@ -299,7 +356,7 @@ document.addEventListener('visibilitychange', () => {
 document.getElementById('btn-toggle').addEventListener('click', onToggle);
 document.getElementById('btn-next').addEventListener('click', onNext);
 
-state.totalMin = phaseMin();
-state.remainMs = state.totalMin * 60000;
+resetTimer();
+face.dataset.mode = settings.mode; // 前回のモードで開く（初めては時計モード）
 drawBackground(DAY);
 tick();
