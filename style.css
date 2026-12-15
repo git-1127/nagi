@@ -186,6 +186,16 @@ body {
   height: 100%;
   padding: 0 1.2em;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+/* 記号：文字の高さ（数字の高さ）にそろえる */
+#controls .ico {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.35em;
+  fill: #fff;
+  flex: none;
 }
 
 /* 設定のアイコン（丸の中に三本線）。右と下の余白を同じにする */

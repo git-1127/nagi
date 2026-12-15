@@ -91,6 +91,10 @@ function drawBackground(p) {
 </svg>`;
 }
 
+/* 操作ボタンの記号（20×20 の中に描く） */
+const ICON_PLAY = 'M5 3 L17 10 L5 17 Z';
+const ICON_PAUSE = 'M4 3.5 h4 v13 h-4 Z M12 3.5 h4 v13 h-4 Z';
+
 /* ---------- 日付と現在時刻 ---------- */
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -245,7 +249,9 @@ function drawTimer() {
   document.getElementById('remain-m').textContent = pad(Math.floor(sec / 60));
   document.getElementById('remain-s').textContent = pad(sec % 60);
   document.getElementById('phase').textContent = state.phase === 'focus' ? 'FOCUS' : 'BREAK';
-  document.getElementById('btn-toggle').textContent = state.running ? '❚❚ 一時停止' : '▶︎ 開始';
+  // 開始（三角）と一時停止（縦の2本線）を、同じボタンで切り替える
+  document.getElementById('ico-toggle').setAttribute('d', state.running ? ICON_PAUSE : ICON_PLAY);
+  document.getElementById('label-toggle').textContent = state.running ? '一時停止' : '開始';
 }
 
 function draw() {

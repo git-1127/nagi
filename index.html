@@ -38,8 +38,9 @@
 
       <!-- 操作ボタン：画面をタップしたときだけ数秒出る -->
       <div id="controls">
-        <button id="btn-toggle" type="button">▶︎ 開始</button>
-        <button id="btn-next" type="button">⏭ 次へ</button>
+        <!-- 記号は文字ではなく図形で描く。文字だと端末やブラウザによって絵文字になったり大きさが変わったりするため -->
+        <button id="btn-toggle" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path id="ico-toggle" d="M5 3 L17 10 L5 17 Z"/></svg><span id="label-toggle">開始</span></button>
+        <button id="btn-next" type="button"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4 L9 10 L2 16 Z M9 4 L16 10 L9 16 Z"/><rect x="16" y="4" width="2.4" height="12" rx="0.4"/></svg><span>次へ</span></button>
       </div>
     </section>
 
