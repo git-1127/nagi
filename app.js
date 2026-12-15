@@ -1,0 +1,114 @@
+'use strict';
+
+/* ---------- 空と海の色（画面イメージ v18 の「昼」） ----------
+   段階4で、7つの目印の色を時刻に合わせて混ぜるようにする。 */
+const DAY = {
+  // 空：上 → 真ん中 → 水平線。[位置, 色, 不透明度]
+  sky: [[0, '#086a9a', 1], [0.6, '#0393bc', 1], [0.9, '#a9d7e0', 0.9], [1, '#a9d7e0', 1]],
+  // 海：水平線 → 手前
+  sea: [[0, '#3a96c0'], [0.05, '#0f78b0'], [0.35, '#0966a3'], [1, '#05498a']],
+  // 光のむらの色（0〜1 の RGB）と濃さ
+  shimmer: [0.659, 0.847, 0.918],
+  shimmerOpacity: 0.30,
+  // 水平線のかすみ
+  haze: '#a9d7e0',
+  hazeOpacity: 0.4,
+};
+
+const HORIZON = 0.65; // 水平線の高さ（画面の上から 65%）
+
+function stops(list) {
+  return list.map(([o, c, a = 1]) =>
+    `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`).join('');
+}
+
+/* 画面の大きさに合わせて、背景の SVG を作る。動きはなし。 */
+function drawBackground(p) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const hy = Math.round(H * HORIZON);
+  const seaH = H - hy;
+  const sx = W / 1600;
+  const sy = H / 900;
+  const [r, g, b] = p.shimmer;
+
+  document.getElementById('bg').innerHTML = `
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${stops(p.sky)}</linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">${stops(p.sea)}</linearGradient>
+    <filter id="shn" x="0" y="${hy}" width="${W}" height="${seaH}" filterUnits="userSpaceOnUse">
+      <feTurbulence type="fractalNoise" baseFrequency="${(0.0011 / sx).toFixed(5)} ${(0.016 / sy).toFixed(5)}" numOctaves="3" seed="21"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 ${r}  0 0 0 0 ${g}  0 0 0 0 ${b}  0 0 0 2.6 -1.25"/>
+      <feGaussianBlur stdDeviation="${(14 * sx).toFixed(2)} ${(2 * sy).toFixed(2)}"/>
+    </filter>
+    <linearGradient id="shg" x1="0" y1="${hy}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.3"/>
+      <stop offset="0.12" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.3"/>
+    </linearGradient>
+    <mask id="shm"><rect y="${hy}" width="${W}" height="${seaH}" fill="url(#shg)"/></mask>
+    <linearGradient id="hz" x1="0" y1="${hy - 40 * sy}" x2="0" y2="${hy + 30 * sy}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${p.haze}" stop-opacity="0"/>
+      <stop offset="0.57" stop-color="${p.haze}" stop-opacity="${p.hazeOpacity}"/>
+      <stop offset="1" stop-color="${p.haze}" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="${W}" height="${hy}" fill="url(#sky)"/>
+  <rect y="${hy}" width="${W}" height="${seaH}" fill="url(#sea)"/>
+  <g mask="url(#shm)" opacity="${p.shimmerOpacity}"><rect y="${hy}" width="${W}" height="${seaH}" filter="url(#shn)"/></g>
+  <rect y="${hy - 40 * sy}" width="${W}" height="${70 * sy}" fill="url(#hz)"/>
+</svg>`;
+}
+
+/* ---------- 日付と現在時刻 ---------- */
+const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const pad = (n) => String(n).padStart(2, '0');
+
+function drawClock() {
+  const d = new Date();
+  document.getElementById('date').textContent =
+    `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${WEEK[d.getDay()]}`;
+  document.getElementById('clock-hm').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  document.getElementById('clock-s').textContent = `:${pad(d.getSeconds())}`;
+}
+
+/* ---------- タイマーの表示 ----------
+   段階1では表示だけ。動きは段階2で作る。 */
+const state = {
+  phase: 'focus',     // 'focus' か 'break'
+  totalMin: 25,       // 今の1回の分数（＝バーの本数）
+  remainSec: 25 * 60, // 残りの秒数
+};
+
+function drawTimer() {
+  const bar = document.getElementById('bar');
+  if (bar.children.length !== state.totalMin) {
+    bar.innerHTML = '<div class="tick"></div>'.repeat(state.totalMin);
+  }
+  // 終わった分だけ、左から薄くする（1分たつごとに1本）
+  const doneMin = state.totalMin - Math.ceil(state.remainSec / 60);
+  [...bar.children].forEach((t, i) => t.classList.toggle('done', i >= state.totalMin - doneMin));
+
+  document.getElementById('remain-m').textContent = pad(Math.floor(state.remainSec / 60));
+  document.getElementById('remain-s').textContent = `:${pad(state.remainSec % 60)}`;
+  document.getElementById('phase').textContent = state.phase === 'focus' ? 'FOCUS' : 'BREAK';
+}
+
+/* ---------- 起動 ---------- */
+function tick() {
+  drawClock();
+  // 次の秒の変わり目に合わせて呼ぶ
+  setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+}
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => drawBackground(DAY), 150);
+});
+
+drawBackground(DAY);
+drawTimer();
+tick();

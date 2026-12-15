@@ -1,0 +1,157 @@
+/*
+  位置と大きさは、画面イメージ v18（横 1600 × 縦 900）を基準にする。
+  横の位置：1600 分の x → x / 16 vw
+  縦の位置・文字の大きさ：900 分の y → y / 9 vh
+*/
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #05498a;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  /* 画面イメージ v18 と同じ指定。Apple の端末では SF Pro（標準フォント）になる */
+  font-family: -apple-system, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums; /* 数字の幅をそろえて、秒が変わっても揺れないようにする */
+}
+
+#bg, #bg svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#face {
+  position: fixed;
+  inset: 0;
+}
+
+/* 白い文字と図形。明るい背景でも読めるよう、うすい影を付ける */
+.txt, #bar {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1;
+}
+.txt {
+  text-shadow: 0 0.22vh 0.9vh rgba(0, 0, 0, 0.2);
+  /* top は文字の下の線（ベースライン）の位置。文字をその上に載せる */
+  transform: translateY(-0.86em);
+}
+
+#date {
+  left: 11.875vw;          /* 190 */
+  top: 17.778vh;           /* 160 */
+  font-size: 5.333vh;      /* 48 */
+  letter-spacing: 0.111vh; /* 1 */
+}
+
+#clock {
+  left: 11.375vw;          /* 182 */
+  top: 42.222vh;           /* 380 */
+  font-size: 20vh;         /* 180 */
+}
+#clock .small { font-size: 6.667vh; margin-left: 0.667vh; } /* 60、dx 6 */
+
+#remain {
+  left: 68.125vw;          /* 1090 */
+  top: 85.333vh;           /* 768 */
+  font-size: 14.222vh;     /* 128 */
+}
+#remain .small { font-size: 6.667vh; margin-left: 0.444vh; } /* 60、dx 4 */
+
+#phase {
+  left: 68.438vw;          /* 1095 */
+  top: 90vh;               /* 810 */
+  font-size: 2.889vh;      /* 26 */
+  letter-spacing: 0.444vh; /* 4 */
+}
+
+/* バー：細い線の囲みの中に、縦線を横に並べる。1本＝1分 */
+#bar {
+  left: 11.125vw;          /* 178（線の外側） */
+  top: 73.111vh;           /* 658 */
+  width: 49.625vw;         /* 794 */
+  height: 14.222vh;        /* 128 */
+  border: 0.444vh solid #fff; /* 4 */
+  border-radius: 0.333vh;
+  padding: 0 1.325vw;      /* 21.2 */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  filter: drop-shadow(0 0.22vh 0.45vh rgba(0, 0, 0, 0.2));
+}
+#bar .tick {
+  width: 0.875vw;          /* 14 */
+  height: 10.667vh;        /* 96 */
+  border-radius: 0.222vh;
+  background: #fff;
+  opacity: 0.95;
+}
+#bar .tick.done { opacity: 0.25; }
+
+/* 操作ボタン：半透明の小さな帯 */
+#controls {
+  position: absolute;
+  left: 50%;
+  /* 帯の中心 866。小さな画面では、下の端に付かないよう少し上げる（ホームバーの分まで上げると、バーと重なるので上げない） */
+  top: min(96.222vh, calc(100vh - 22px));
+  transform: translate(-50%, -50%);
+  width: max(26.25vw, 240px); /* 420 */
+  height: max(4.444vh, 30px); /* 40 */
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+}
+#controls button {
+  font: inherit;
+  font-size: max(2.444vh, 13px); /* 22 */
+  color: rgba(255, 255, 255, 0.9);
+  background: none;
+  border: none;
+  height: 100%;
+  padding: 0 1.2em;
+  cursor: pointer;
+}
+
+/* 設定のアイコン（丸の中に三本線） */
+#btn-settings {
+  position: absolute;
+  /* 中心 1510, 858。小さな画面では、端（iPhone の切り欠き・ホームバー）から離す */
+  left: min(94.375vw, calc(100vw - env(safe-area-inset-right, 0px) - 26px));
+  top: min(95.333vh, calc(100vh - 24px));
+  transform: translate(-50%, -50%);
+  width: max(6.611vh, 32px);  /* 59.5 */
+  height: max(6.611vh, 32px);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+#btn-settings svg { width: 100%; height: 100%; display: block; }
+
+/* 縦置きのときは案内だけを出す */
+#rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+@media (orientation: portrait) {
+  #face { display: none; }
+  #rotate { display: flex; }
+}

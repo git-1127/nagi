@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#086a9a">
+  <title>Nagi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景（空と海）。app.js が画面の大きさに合わせて SVG を描く -->
+  <div id="bg" aria-hidden="true"></div>
+
+  <main id="face">
+    <div id="date" class="txt">2026.12.15 火</div>
+    <div id="clock" class="txt"><span id="clock-hm">00:00</span><span id="clock-s" class="small">:00</span></div>
+
+    <div id="bar" aria-hidden="true"></div>
+
+    <div id="remain" class="txt"><span id="remain-m">25</span><span id="remain-s" class="small">:00</span></div>
+    <div id="phase" class="txt">FOCUS</div>
+
+    <div id="controls">
+      <button id="btn-toggle" type="button">▶︎ 開始</button>
+      <button id="btn-next" type="button">⏭ 次へ</button>
+    </div>
+
+    <button id="btn-settings" type="button" aria-label="設定">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r="28" fill="none" stroke="#fff" stroke-width="3.5"/>
+        <g stroke="#fff" stroke-width="3.5" stroke-linecap="round">
+          <line x1="15" y1="21" x2="45" y2="21"/>
+          <line x1="15" y1="30" x2="45" y2="30"/>
+          <line x1="15" y1="39" x2="45" y2="39"/>
+        </g>
+      </svg>
+    </button>
+  </main>
+
+  <div id="rotate">横にしてください</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
