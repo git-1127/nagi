@@ -78,14 +78,43 @@ function drawClock() {
    集中 → 休憩 を「回数」くり返し、最後の集中のあとは長い休憩。そのあとまた1回目から。
    残り時間は「終わる時刻」から毎回計算するので、開きっぱなしでもずれない（N5）。 */
 
-// 設定（段階3で、設定画面から変えて端末に保存できるようにする）
-const settings = {
+// 設定の標準の値（F2・F5）
+const DEFAULTS = {
   focusMin: 25,       // 集中
   breakMin: 5,        // 休憩
   longBreakMin: 15,   // 長い休憩
   rounds: 4,          // 長い休憩までの集中の回数
   autoNext: false,    // false：時間が来たら止まって、開始を待つ（標準、要件定義書 v1.1） ／ true：自動で次へ進む
 };
+// 設定できる範囲
+const LIMITS = {
+  focusMin: [1, 90],
+  breakMin: [1, 30],
+  longBreakMin: [1, 60],
+  rounds: [1, 8],
+};
+
+/* 設定は端末の中（localStorage）に保存する（F10、N7） */
+const STORE_KEY = 'nagi.settings.v1';
+
+function loadSettings() {
+  const s = { ...DEFAULTS };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    for (const k of Object.keys(LIMITS)) {
+      const v = Number(saved[k]);
+      if (Number.isInteger(v) && v >= LIMITS[k][0] && v <= LIMITS[k][1]) s[k] = v;
+    }
+    if (typeof saved.autoNext === 'boolean') s.autoNext = saved.autoNext;
+  } catch (e) { /* 読めないときは標準の値を使う */ }
+  return s;
+}
+
+function saveSettings() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (e) { /* 保存できない環境では何もしない */ }
+}
+
+const settings = loadSettings();
 
 const state = {
   round: 1,           // 何回目の集中か（1〜rounds）
@@ -93,6 +122,7 @@ const state = {
   running: false,
   endAt: 0,           // 動いているとき：終わる時刻（ミリ秒）
   remainMs: 0,        // 止まっているとき：残りのミリ秒
+  totalMin: 0,        // 今の1回の分数（＝バーの本数）。途中で設定を変えても、今の1回は変えない
 };
 
 function phaseMin(phase = state.phase) {
@@ -113,7 +143,8 @@ function goNextPhase() {
     state.round = state.phase === 'long' ? 1 : state.round + 1;
     state.phase = 'focus';
   }
-  state.remainMs = phaseMin() * 60000;
+  state.totalMin = phaseMin();
+  state.remainMs = state.totalMin * 60000;
 }
 
 function start() {
@@ -161,7 +192,7 @@ function onNext() {
 
 /* ---------- タイマーの表示 ---------- */
 function drawTimer() {
-  const total = phaseMin();
+  const total = state.totalMin;
   const sec = Math.ceil(remainMs() / 1000);
   const leftMin = Math.ceil(sec / 60); // 残っている分（濃い白の本数）
 
@@ -182,6 +213,66 @@ function draw() {
   drawClock();
   drawTimer();
 }
+
+/* ---------- 設定の画面 ---------- */
+const panel = document.getElementById('settings');
+
+function drawSettings() {
+  panel.querySelectorAll('.row[data-key]').forEach((row) => {
+    const k = row.dataset.key;
+    row.querySelector('.num').textContent = settings[k];
+    const [lo, hi] = LIMITS[k];
+    row.querySelector('[data-d="-1"]').disabled = settings[k] <= lo;
+    row.querySelector('[data-d="1"]').disabled = settings[k] >= hi;
+  });
+  panel.querySelectorAll('.seg button').forEach((b) => {
+    b.setAttribute('aria-checked', String(b.dataset.auto === String(settings.autoNext)));
+  });
+}
+
+/* 設定を変えたときのタイマーへの反映。
+   今の1回がまだ始まっていない（止まっていて、時間が満タン）なら、新しい分数にする。
+   途中のときは今の1回はそのままにして、次の1回から新しい分数にする。 */
+function applySettings() {
+  const fresh = !state.running && state.remainMs === state.totalMin * 60000;
+  if (fresh) {
+    state.totalMin = phaseMin();
+    state.remainMs = state.totalMin * 60000;
+  }
+  saveSettings();
+  drawSettings();
+  draw();
+}
+
+function changeSetting(fn) {
+  fn();
+  applySettings();
+}
+
+panel.querySelectorAll('.row[data-key]').forEach((row) => {
+  const k = row.dataset.key;
+  row.querySelectorAll('.step').forEach((btn) => {
+    btn.addEventListener('click', () => changeSetting(() => {
+      const [lo, hi] = LIMITS[k];
+      settings[k] = Math.min(hi, Math.max(lo, settings[k] + Number(btn.dataset.d)));
+    }));
+  });
+});
+panel.querySelectorAll('.seg button').forEach((b) => {
+  b.addEventListener('click', () => changeSetting(() => { settings.autoNext = b.dataset.auto === 'true'; }));
+});
+document.getElementById('btn-reset').addEventListener('click', () => changeSetting(() => {
+  Object.assign(settings, DEFAULTS);
+}));
+document.getElementById('btn-settings').addEventListener('click', () => {
+  drawSettings();
+  panel.hidden = false;
+  document.body.classList.add('in-settings');
+});
+document.getElementById('btn-close').addEventListener('click', () => {
+  panel.hidden = true;
+  document.body.classList.remove('in-settings');
+});
 
 /* ---------- 起動 ---------- */
 function tick() {
@@ -205,6 +296,7 @@ document.addEventListener('visibilitychange', () => {
 document.getElementById('btn-toggle').addEventListener('click', onToggle);
 document.getElementById('btn-next').addEventListener('click', onNext);
 
-state.remainMs = phaseMin() * 60000;
+state.totalMin = phaseMin();
+state.remainMs = state.totalMin * 60000;
 drawBackground(DAY);
 tick();

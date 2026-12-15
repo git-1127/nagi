@@ -37,6 +37,48 @@
     </button>
   </main>
 
+  <!-- 設定の画面（右下のアイコンから開く） -->
+  <section id="settings" hidden aria-label="設定">
+    <div class="panel">
+      <h1>設定</h1>
+      <div class="row" data-key="focusMin">
+        <span class="label">集中</span>
+        <button type="button" class="step" data-d="-1" aria-label="集中を1分減らす">−</button>
+        <span class="val"><span class="num"></span><span class="unit">分</span></span>
+        <button type="button" class="step" data-d="1" aria-label="集中を1分増やす">＋</button>
+      </div>
+      <div class="row" data-key="breakMin">
+        <span class="label">休憩</span>
+        <button type="button" class="step" data-d="-1" aria-label="休憩を1分減らす">−</button>
+        <span class="val"><span class="num"></span><span class="unit">分</span></span>
+        <button type="button" class="step" data-d="1" aria-label="休憩を1分増やす">＋</button>
+      </div>
+      <div class="row" data-key="longBreakMin">
+        <span class="label">長い休憩</span>
+        <button type="button" class="step" data-d="-1" aria-label="長い休憩を1分減らす">−</button>
+        <span class="val"><span class="num"></span><span class="unit">分</span></span>
+        <button type="button" class="step" data-d="1" aria-label="長い休憩を1分増やす">＋</button>
+      </div>
+      <div class="row" data-key="rounds">
+        <span class="label">長い休憩までの回数</span>
+        <button type="button" class="step" data-d="-1" aria-label="回数を1回減らす">−</button>
+        <span class="val"><span class="num"></span><span class="unit">回</span></span>
+        <button type="button" class="step" data-d="1" aria-label="回数を1回増やす">＋</button>
+      </div>
+      <div class="row">
+        <span class="label">時間が来たら</span>
+        <div class="seg" role="radiogroup" aria-label="時間が来たら">
+          <button type="button" role="radio" data-auto="false">タップを待つ</button>
+          <button type="button" role="radio" data-auto="true">自動で次へ</button>
+        </div>
+      </div>
+      <div class="foot">
+        <button type="button" id="btn-reset">標準に戻す</button>
+        <button type="button" id="btn-close">閉じる</button>
+      </div>
+    </div>
+  </section>
+
   <div id="rotate">横にしてください</div>
 
   <script src="app.js"></script>

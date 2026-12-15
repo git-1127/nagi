@@ -144,6 +144,84 @@ body {
 }
 #btn-settings svg { width: 100%; height: 100%; display: block; }
 
+/* ---------- 設定の画面 ----------
+   空と海の上に、暗い半透明の板を置く。小さな画面でも押しやすい大きさにする */
+#settings {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#settings[hidden] { display: none; }
+/* 設定を開いている間は、タイマーの文字を隠して、空と海だけにする（別の画面） */
+body.in-settings #face { visibility: hidden; }
+#settings .panel {
+  width: min(720px, 86vw);
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: clamp(10px, 3vh, 28px) clamp(16px, 3vw, 36px);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: clamp(15px, 3vh, 26px);
+}
+#settings h1 {
+  font-size: 1.2em;
+  margin-bottom: 0.4em;
+  letter-spacing: 0.1em;
+}
+#settings .row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: max(7vh, 40px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+#settings .label { flex: 1; }
+#settings button {
+  font: inherit;
+  color: #fff;
+  cursor: pointer;
+}
+#settings .step {
+  width: max(5.2vh, 36px);
+  height: max(5.2vh, 36px);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: none;
+  font-size: 1.1em;
+  line-height: 1;
+}
+#settings .step:disabled { opacity: 0.3; cursor: default; }
+#settings .val { width: 4.2em; text-align: center; }
+#settings .num { font-size: 1.3em; }
+#settings .unit { font-size: 0.8em; margin-left: 0.15em; }
+#settings .seg {
+  display: flex;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#settings .seg button {
+  background: none;
+  border: none;
+  padding: 0.4em 0.9em;
+  font-size: 0.9em;
+}
+#settings .seg button[aria-checked="true"] { background: #fff; color: #0b3d66; }
+#settings .foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: clamp(8px, 2.5vh, 22px);
+}
+#settings .foot button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.45em 1.4em;
+  background: rgba(255, 255, 255, 0.15);
+}
+#settings #btn-close { background: #fff; color: #0b3d66; }
+
 /* 縦置きのときは案内だけを出す */
 #rotate {
   display: none;
@@ -155,6 +233,6 @@ body {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 @media (orientation: portrait) {
-  #face { display: none; }
+  #face, #settings { display: none; }
   #rotate { display: flex; }
 }
