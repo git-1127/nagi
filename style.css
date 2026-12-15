@@ -15,6 +15,8 @@
   --vh: calc(var(--app-h) / 100);
   /* 画面の下で、iPad がアプリに描かせない部分の高さ（ふだんは 0）。app.js が入れる */
   --hidden-b: 0px;
+  /* 画面の上下の真ん中（描けない下の部分も含めた、画面全体の真ん中。要件定義書 v1.9） */
+  --mid: calc((var(--app-h) + var(--hidden-b)) / 2);
 }
 
 html, body {
@@ -77,22 +79,29 @@ body {
 /* ---------- ① 時計モード ---------- */
 /* 時刻は v21 の80%の大きさ（要件定義書 v1.5） */
 #big-clock {
-  top: calc(55.556 * var(--vh));           /* ベースライン 500 */
+  /* 時・分の数字の上下の中心を、画面の上下の真ん中にそろえる（要件定義書 v1.9）。
+     top は文字の下の線（ベースライン）なので、数字の高さ（SF で文字の大きさの約72%）の半分だけ下げる */
+  top: calc(var(--mid) + 0.36em);
   font-size: calc(19.556 * var(--vh));     /* 220 × 0.8 = 176 */
 }
 #big-clock .small { font-size: calc(7.111 * var(--vh)); margin-left: calc(0.711 * var(--vh)); } /* 64、dx 6.4 */
 
+/* 日付と曜日：画面の下の中央に、設定のアイコンと上下の中心をそろえて、薄く出す。
+   大きさは今のまま（タイマーモードの日付の行より大きい）（要件定義書 v1.9） */
 #date {
-  top: calc(76.667 * var(--vh));           /* 690 */
+  top: calc(var(--app-h) - var(--edge-b) - var(--icon) / 2);
+  transform: translate(-50%, -50%);
   font-size: calc(5.556 * var(--vh));      /* 50 */
   letter-spacing: calc(0.111 * var(--vh)); /* 1 */
+  opacity: var(--faint);
 }
 /* 曜日は日付の数字より小さく（要件定義書 v1.5） */
 .wd { font-size: 0.72em; margin-left: 0.4em; }
 
 /* ---------- ② タイマーモード ---------- */
 #phase {
-  top: calc(35.556 * var(--vh));           /* 320 */
+  /* バーとの間隔は v21 のまま（バーの囲みの上 354 より 34 上がベースライン）（要件定義書 v1.9） */
+  top: calc(var(--mid) - calc(7.778 * var(--vh)) - calc(3.778 * var(--vh)));
   font-size: calc(4 * var(--vh));          /* 36 */
   letter-spacing: calc(0.667 * var(--vh)); /* 6 */
   /* 字間の分だけ右にずれるので戻す */
@@ -103,7 +112,8 @@ body {
 #timer-row {
   position: absolute;
   left: 50%;
-  top: calc(39.333 * var(--vh));           /* バーの囲みの上 354 */
+  /* バーの囲みの上下の中心を、画面の上下の真ん中にそろえる（要件定義書 v1.9）。囲みの高さ 140 の半分 70 だけ上 */
+  top: calc(var(--mid) - calc(7.778 * var(--vh)));
   height: calc(15.556 * var(--vh));        /* バーの高さにそろえる（残り時間の文字は上にはみ出してよい） */
   transform: translateX(-50%);
   display: flex;
