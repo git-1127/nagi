@@ -231,6 +231,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* 画面全体の上下の真ん中に置く。iPad で下に描けない部分があるときは、その分だけ上を空けて下げる（要件定義書 v1.9） */
+  padding-top: var(--hidden-b);
 }
 #settings[hidden] { display: none; }
 /* 設定を開いている間は、タイマーの文字を隠して、空と海だけにする（別の画面） */
