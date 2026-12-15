@@ -101,7 +101,8 @@ body {
   height: 15.556vh;        /* 140 */
   border: 0.444vh solid #fff; /* 4 */
   border-radius: 0.333vh;
-  padding: 0 1.1875vw;     /* 19 */
+  /* 左右の余白は 6（v21 は 19。1127 の確認で、上下と同じく狭くとの指摘）。上下とそろうよう vh で決める */
+  padding: 0 0.667vh;
   display: flex;
   justify-content: space-between;
   align-items: center;
