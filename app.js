@@ -19,6 +19,16 @@ function glow(id, p, r, shape, opacity, sx, sy) {
     </radialGradient>`;
 }
 
+/* 文字や図形の位置と大きさを、アプリが実際に描ける高さに合わせる。
+   iPad mini でホーム画面から開くと、画面は 744 なのに描けるのは 712 で、下の 32 は描けない（確認用ページで確かめた）。
+   その分を --hidden-b に入れて、設定のアイコンと日付・時刻の行を下げる */
+function setLayoutSize(H) {
+  const root = document.documentElement.style;
+  root.setProperty('--app-h', `${H}px`);
+  const hidden = navigator.standalone ? Math.max(0, window.outerHeight - H) : 0;
+  root.setProperty('--hidden-b', `${hidden}px`);
+}
+
 /* 画面の大きさに合わせて、背景の SVG を作る。動きはなし。 */
 function drawBackground(p) {
   // 背景を置く場所の、実際の大きさで描く。iPad でホーム画面から開くと、window.innerHeight は
@@ -26,6 +36,7 @@ function drawBackground(p) {
   const box = document.getElementById('bg');
   const W = box.clientWidth || window.innerWidth;
   const H = box.clientHeight || window.innerHeight;
+  setLayoutSize(H);
   const hy = Math.round(H * HORIZON);
   const seaH = H - hy;
   const sx = W / 1600;
