@@ -28,6 +28,11 @@
    設定のアイコンは画面の右下のまま。MacBook と外部ディスプレイでは使わない（要件定義書 v1.11） */
 @media (min-aspect-ratio: 2/1) {
   :root { --vw: calc((var(--app-h) + var(--hidden-b)) * 1133 / 744 / 100); }
+  /* iPhone は画面が小さいので、時計の時刻・FOCUS／BREAK・バー・残り時間だけを 1.25 倍にする（要件定義書 v1.12） */
+  #big-clock, #phase, #timer-row {
+    --vh: calc(var(--app-h) / 100 * 1.25);
+    --vw: calc((var(--app-h) + var(--hidden-b)) * 1133 / 744 / 100 * 1.25);
+  }
 }
 
 html, body {
