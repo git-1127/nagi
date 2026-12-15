@@ -346,12 +346,23 @@ face.addEventListener('click', (e) => {
 });
 
 /* ---------- 起動 ---------- */
+/* 確かめるための仕組み（要件定義書 F7、v1.8）：アドレスに ?t=05:30 のように付けると、
+   その時刻の空と海で表示する（色は止まったまま。時計とタイマーは実際の時刻） */
+function testSkyTime() {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(new URLSearchParams(location.search).get('t') || '');
+  if (!m || +m[1] > 23 || +m[2] > 59) return null;
+  const d = new Date();
+  d.setHours(+m[1], +m[2], 0, 0);
+  return d;
+}
+const SKY_TEST = testSkyTime();
+
 let skyMinute = -1;
 function drawSky(force = false) {
-  const m = Math.floor(Date.now() / 60000);
+  const m = SKY_TEST ? 0 : Math.floor(Date.now() / 60000);
   if (!force && m === skyMinute) return; // 色は1分ごとに変える
   skyMinute = m;
-  drawBackground(skyAt(new Date()));
+  drawBackground(skyAt(SKY_TEST || new Date()));
 }
 
 function tick() {
