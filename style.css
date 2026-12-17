@@ -48,8 +48,10 @@ html, body {
 }
 
 body {
-  /* 画面イメージ v18 と同じ指定。Apple の端末では SF Pro（標準フォント）になる */
-  font-family: -apple-system, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  /* Apple の端末では SF Pro（標準フォント）にする。日本語はヒラギノ。
+     Safari は -apple-system、Chrome は BlinkMacSystemFont・system-ui で SF Pro になる
+     （Chrome は -apple-system を解釈せず、"SF Pro Display" も名前では見つからないため） */
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
   font-weight: 700;
   color: #fff;
   font-variant-numeric: tabular-nums; /* 数字の幅をそろえて、秒が変わっても揺れないようにする */

@@ -285,7 +285,7 @@ function drawSettings() {
 
 /* ---------- アプリのバージョン（要件定義書 v1.21） ----------
    設定の画面のいちばん下に出す。sw.js の CACHE（'nagi-v21' など）と、同じ番号にそろえる */
-const APP_VERSION = 'v21';
+const APP_VERSION = 'v22';
 document.getElementById('app-version').textContent = APP_VERSION;
 
 /* ---------- 全画面（F17、要件定義書 v1.19） ----------
