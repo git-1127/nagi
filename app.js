@@ -283,10 +283,11 @@ function drawSettings() {
   });
 }
 
-/* ---------- アプリのバージョン（要件定義書 v1.21） ----------
-   設定の画面のいちばん下に出す。sw.js の CACHE（'nagi-v21' など）と、同じ番号にそろえる */
-const APP_VERSION = 'v22';
-document.getElementById('app-version').textContent = APP_VERSION;
+/* ---------- アプリのバージョン（要件定義書 v1.21・v1.23） ----------
+   設定の画面のいちばん下に「ver. 1.23」の形で出す。番号は要件定義書の版の番号にそろえる。
+   sw.js の CACHE（'nagi-1.23' など）も同じ番号にして、新しい版が端末に届くようにする */
+const APP_VERSION = '1.23';
+document.getElementById('app-version').textContent = 'ver. ' + APP_VERSION;
 
 /* ---------- 全画面（F17、要件定義書 v1.19） ----------
    ブラウザのタブやアドレスバーを隠して、画面いっぱいに出す。保存はしない（開き直すと、ブラウザの決まりで元に戻る）。

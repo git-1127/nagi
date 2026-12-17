@@ -3,7 +3,7 @@
 /* オフラインで開けるようにする（要件定義書 N6）。
    ネットにつながるときは新しいファイルを取りに行き、取れたら手元にも残す。
    つながらないときは、手元に残したファイルで開く。 */
-const CACHE = 'nagi-v22'; // app.js の APP_VERSION と同じ番号にそろえる
+const CACHE = 'nagi-1.23'; // app.js の APP_VERSION と同じ番号にそろえる（要件定義書の版の番号）
 const FILES = [
   './',
   'index.html',
